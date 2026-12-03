@@ -1,5 +1,6 @@
 "use client"
 
+import { useCalendar } from "./calendar-provider"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
@@ -9,6 +10,7 @@ import { createBrowserClient } from "@/lib/supabase/client"
 import type { User } from "@supabase/supabase-js"
 
 export function Navigation() {
+  const { year, selectedYear, selectYear, today } = useCalendar()
   const pathname = usePathname()
   const [user, setUser] = useState<User | null>(null)
   const supabase = createBrowserClient()
@@ -43,12 +45,15 @@ export function Navigation() {
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <Link href={user ? "/home" : "/"} className="flex items-center gap-3">
-            <h1 className="font-serif text-2xl font-light tracking-wide text-ink">Becoming 2026</h1>
+            <h1 className="font-serif text-2xl font-light tracking-wide text-ink">Becoming {year}</h1>
           </Link>
 
           <div className="flex items-center gap-1">
             {user && (
               <>
+                <button aria-label="Previous year" onClick={() => selectYear(year - 1)}>‹</button>
+                <button aria-label="Return to current year" onClick={() => selectYear(null)} title={selectedYear === null ? "Current year" : `Return to ${today.getFullYear()}`}>{year}</button>
+                <button aria-label="Next year" onClick={() => selectYear(year + 1)}>›</button>
                 <Link
                   href="/home"
                   className={cn(
