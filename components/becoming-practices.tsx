@@ -13,25 +13,26 @@ interface Practice {
 
 interface BecomingPracticesProps {
   month: string
+  year: number
 }
 
-export function BecomingPractices({ month }: BecomingPracticesProps) {
+export function BecomingPractices({ month, year }: BecomingPracticesProps) {
   const [practices, setPractices] = useState<Practice[]>([])
   const [newPractice, setNewPractice] = useState("")
   const [isAdding, setIsAdding] = useState(false)
 
   useEffect(() => {
-    const saved = localStorage.getItem(`practices-${month}`)
+    const saved = localStorage.getItem(`practices-${year}-${month}`) ?? (year === 2026 ? localStorage.getItem(`practices-${month}`) : null)
     if (saved) {
       setPractices(JSON.parse(saved))
     }
-  }, [month])
+  }, [month, year])
 
   useEffect(() => {
     if (practices.length > 0) {
-      localStorage.setItem(`practices-${month}`, JSON.stringify(practices))
+      localStorage.setItem(`practices-${year}-${month}`, JSON.stringify(practices))
     }
-  }, [practices, month])
+  }, [practices, month, year])
 
   const addPractice = () => {
     if (!newPractice.trim()) return
