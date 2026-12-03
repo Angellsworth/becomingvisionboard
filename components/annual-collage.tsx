@@ -1,5 +1,6 @@
 "use client"
 
+import { useAnnualBoard } from "@/lib/supabase/use-annual-board"
 import { useCalendar } from "./calendar-provider"
 import type React from "react"
 
@@ -24,8 +25,11 @@ export function AnnualCollage() {
 }
 
 function AnnualBoard({ year }: { year: number }) {
-  const [images, setImages] = useState<CollageImage[]>([])
-  const [annualTheme, setAnnualTheme] = useState("Transformation")
+  const { board, status, dirty, change, retry } = useAnnualBoard<CollageImage>(year)
+  const images = board?.images ?? []
+  const annualTheme = board?.theme ?? ""
+  const setImages = (update: (previous: CollageImage[]) => CollageImage[]) => change(previous => ({ ...previous, images: update(previous.images) }))
+  const setAnnualTheme = (theme: string) => change(previous => ({ ...previous, theme }))
   const [isDragging, setIsDragging] = useState(false)
   const [editingTheme, setEditingTheme] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
@@ -63,16 +67,16 @@ function AnnualBoard({ year }: { year: number }) {
       const reader = new FileReader()
       reader.onload = (e) => {
         const newImage: CollageImage = {
-          id: `${Date.now()}-${index}`,
+          id: crypto.randomUUID(),
           url: e.target?.result as string,
           x: Math.random() * 60 + 10,
           y: Math.random() * 60 + 10,
           width: Math.random() * 15 + 15,
           height: Math.random() * 15 + 15,
           rotation: Math.random() * 10 - 5,
-          zIndex: images.length + index,
+          zIndex: 0,
         }
-        setImages((prev) => [...prev, newImage])
+        setImages((prev) => [...prev, { ...newImage, zIndex: prev.length }])
       }
       reader.readAsDataURL(file)
     })
@@ -89,6 +93,8 @@ function AnnualBoard({ year }: { year: number }) {
       ),
     )
   }
+
+  if (!board) return <p role="status" className="p-12 text-center">{status}</p>
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-paper via-grape-soda/10 to-pacific-blue/15">
@@ -118,6 +124,7 @@ function AnnualBoard({ year }: { year: number }) {
           )}
         </div>
 
+        <div className="mb-4 text-center text-sm" role="status">{status} {dirty && <button onClick={retry} className="underline">Retry save</button>}</div>
         {/* Collage Canvas */}
         <div
           ref={canvasRef}
