@@ -1,5 +1,6 @@
 "use client"
 
+import { useCalendar } from "./calendar-provider"
 import { useEffect, useState } from "react"
 import Link from "next/link"
 import { ArrowRight, ImageIcon } from "lucide-react"
@@ -40,14 +41,15 @@ const MONTHS = [
 ]
 
 export function YearOverview() {
+  const { year } = useCalendar()
   const [monthsData, setMonthsData] = useState<MonthData[]>([])
 
   useEffect(() => {
     // Load data from localStorage for all months
     const data = MONTHS.map((month) => {
-      const imagesStr = localStorage.getItem(`collage-${month.slug}`)
-      const direction = localStorage.getItem(`direction-${month.slug}`) || ""
-      const practicesStr = localStorage.getItem(`practices-${month.slug}`)
+      const imagesStr = (localStorage.getItem(`collage-${year}-${month.slug}`) ?? (year === 2026 ? localStorage.getItem(`collage-${month.slug}`) : null))
+      const direction = (localStorage.getItem(`direction-${year}-${month.slug}`) ?? (year === 2026 ? localStorage.getItem(`direction-${month.slug}`) : null)) || ""
+      const practicesStr = (localStorage.getItem(`practices-${year}-${month.slug}`) ?? (year === 2026 ? localStorage.getItem(`practices-${month.slug}`) : null))
 
       const images: CollageImage[] = imagesStr ? JSON.parse(imagesStr) : []
       const practices = practicesStr ? JSON.parse(practicesStr) : []
@@ -63,14 +65,14 @@ export function YearOverview() {
     })
 
     setMonthsData(data)
-  }, [])
+  }, [year])
 
   return (
     <div className="min-h-screen bg-gradient-to-b from-paper via-lemon-grass/10 to-primrose-pink/20">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Header */}
         <div className="text-center mb-16">
-          <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl font-light text-ink mb-4">Year Overview</h1>
+          <h1 className="font-serif text-5xl sm:text-6xl md:text-7xl font-light text-ink mb-4">{year} Overview</h1>
           <p className="text-bronze-brown text-lg">The evolution of your becoming</p>
         </div>
 
