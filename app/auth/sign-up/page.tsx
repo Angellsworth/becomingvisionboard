@@ -60,7 +60,7 @@ export default function SignUpPage() {
         <Card className="border-silver/20">
           <CardHeader>
             <CardTitle className="text-2xl text-primary">Begin Your Journey</CardTitle>
-            <CardDescription className="text-muted">Create an account to start Becoming 2026</CardDescription>
+            <CardDescription className="text-muted">Create an account to start Becoming</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSignUp}>
