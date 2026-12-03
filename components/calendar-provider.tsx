@@ -9,7 +9,10 @@ export function CalendarProvider({ children }: { children: ReactNode }) {
   const [today, setToday] = useState<Date | null>(null)
   const [selectedYear, selectYear] = useState<number | null>(null)
   useEffect(() => {
-    const refresh = () => setToday(new Date())
+    const refresh = () => {
+      const now = new Date()
+      setToday(previous => previous && previous.getFullYear() === now.getFullYear() && previous.getMonth() === now.getMonth() && previous.getDate() === now.getDate() ? previous : now)
+    }
     refresh()
     const timer = window.setInterval(refresh, 1000)
     window.addEventListener("focus", refresh)
