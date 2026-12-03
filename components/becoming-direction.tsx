@@ -5,24 +5,25 @@ import { Sparkles } from "lucide-react"
 
 interface BecomingDirectionProps {
   month: string
+  year: number
 }
 
-export function BecomingDirection({ month }: BecomingDirectionProps) {
+export function BecomingDirection({ month, year }: BecomingDirectionProps) {
   const [direction, setDirection] = useState("")
   const [isEditing, setIsEditing] = useState(false)
 
   useEffect(() => {
-    const saved = localStorage.getItem(`direction-${month}`)
+    const saved = localStorage.getItem(`direction-${year}-${month}`) ?? (year === 2026 ? localStorage.getItem(`direction-${month}`) : null)
     if (saved) {
       setDirection(saved)
     }
-  }, [month])
+  }, [month, year])
 
   useEffect(() => {
     if (direction) {
-      localStorage.setItem(`direction-${month}`, direction)
+      localStorage.setItem(`direction-${year}-${month}`, direction)
     }
-  }, [direction, month])
+  }, [direction, month, year])
 
   return (
     <div className="max-w-3xl mx-auto">
