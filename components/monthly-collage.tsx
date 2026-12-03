@@ -1,7 +1,8 @@
 "use client"
 
 import type React from "react"
-import { useState, useRef, useCallback, useEffect } from "react"
+import { useMonthlyImages } from "@/lib/supabase/use-monthly-images"
+import { useState, useRef, useCallback } from "react"
 import { Upload, X } from "lucide-react"
 import { cn } from "@/lib/utils"
 
@@ -22,24 +23,10 @@ interface MonthlyCollageProps {
 }
 
 export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
-  const [images, setImages] = useState<CollageImage[]>([])
+  const { images: loadedImages, status, dirty, change: setImages, legacy, importLegacy, dismissLegacy, retry } = useMonthlyImages<CollageImage>(year, month)
+  const images = loadedImages ?? []
   const [isDragging, setIsDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
-
-  // Load images from localStorage
-  useEffect(() => {
-    const saved = localStorage.getItem(`collage-${year}-${month}`) ?? (year === 2026 ? localStorage.getItem(`collage-${month}`) : null)
-    if (saved) {
-      setImages(JSON.parse(saved))
-    }
-  }, [month, year])
-
-  // Save images to localStorage
-  useEffect(() => {
-    if (images.length > 0) {
-      localStorage.setItem(`collage-${year}-${month}`, JSON.stringify(images))
-    }
-  }, [images, month, year])
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault()
@@ -69,20 +56,20 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
   }, [])
 
   const addImages = (files: File[]) => {
-    files.forEach((file, index) => {
+    files.forEach((file) => {
       const reader = new FileReader()
       reader.onload = (e) => {
         const newImage: CollageImage = {
-          id: `${Date.now()}-${index}`,
+          id: crypto.randomUUID(),
           url: e.target?.result as string,
           x: Math.random() * 60 + 10,
           y: Math.random() * 60 + 10,
           width: Math.random() * 12 + 18,
           height: Math.random() * 12 + 18,
           rotation: Math.random() * 8 - 4,
-          zIndex: images.length + index,
+          zIndex: 0,
         }
-        setImages((prev) => [...prev, newImage])
+        setImages((prev) => [...prev, { ...newImage, zIndex: prev.length }])
       }
       reader.readAsDataURL(file)
     })
@@ -100,9 +87,13 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
     )
   }
 
+  if (!loadedImages) return <p role="status" className="text-center">{status}</p>
+
   return (
     <div>
       <h2 className="font-serif text-3xl font-light text-ink mb-6 text-center">Monthly Vision</h2>
+      <p role="status" className="text-center text-sm mb-4">{status} {dirty && <button onClick={retry} className="underline">Retry save</button>}</p>
+      {legacy && <div className="mb-4 text-sm text-center"><p>Older images were found on this browser. Import only if they belong to you.</p><button className="underline mr-4" onClick={importLegacy}>Import my images</button><button className="underline" onClick={dismissLegacy}>Not now</button></div>}
 
       <div
         onDragOver={handleDragOver}
