@@ -18,27 +18,28 @@ interface CollageImage {
 
 interface MonthlyCollageProps {
   month: string
+  year: number
 }
 
-export function MonthlyCollage({ month }: MonthlyCollageProps) {
+export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
   const [images, setImages] = useState<CollageImage[]>([])
   const [isDragging, setIsDragging] = useState(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   // Load images from localStorage
   useEffect(() => {
-    const saved = localStorage.getItem(`collage-${month}`)
+    const saved = localStorage.getItem(`collage-${year}-${month}`) ?? (year === 2026 ? localStorage.getItem(`collage-${month}`) : null)
     if (saved) {
       setImages(JSON.parse(saved))
     }
-  }, [month])
+  }, [month, year])
 
   // Save images to localStorage
   useEffect(() => {
     if (images.length > 0) {
-      localStorage.setItem(`collage-${month}`, JSON.stringify(images))
+      localStorage.setItem(`collage-${year}-${month}`, JSON.stringify(images))
     }
-  }, [images, month])
+  }, [images, month, year])
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
     e.preventDefault()
