@@ -5,9 +5,10 @@ import { ChevronDown, ChevronUp, Lightbulb } from "lucide-react"
 
 interface MonthlyReflectionProps {
   month: string
+  year: number
 }
 
-export function MonthlyReflection({ month }: MonthlyReflectionProps) {
+export function MonthlyReflection({ month, year }: MonthlyReflectionProps) {
   const [isOpen, setIsOpen] = useState(false)
   const [reflections, setReflections] = useState({
     helped: "",
@@ -16,17 +17,17 @@ export function MonthlyReflection({ month }: MonthlyReflectionProps) {
   })
 
   useEffect(() => {
-    const saved = localStorage.getItem(`reflection-${month}`)
+    const saved = localStorage.getItem(`reflection-${year}-${month}`) ?? (year === 2026 ? localStorage.getItem(`reflection-${month}`) : null)
     if (saved) {
       setReflections(JSON.parse(saved))
     }
-  }, [month])
+  }, [month, year])
 
   useEffect(() => {
     if (reflections.helped || reflections.resisted || reflections.adjust) {
-      localStorage.setItem(`reflection-${month}`, JSON.stringify(reflections))
+      localStorage.setItem(`reflection-${year}-${month}`, JSON.stringify(reflections))
     }
-  }, [reflections, month])
+  }, [reflections, month, year])
 
   return (
     <div className="max-w-3xl mx-auto">
