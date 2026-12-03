@@ -16,7 +16,7 @@ export default function SignUpSuccessPage() {
           <CardContent className="space-y-4">
             <p className="text-sm text-foreground/80">
               Please check your email and click the confirmation link to activate your account. Once confirmed, you can
-              sign in and start your Becoming 2026 journey.
+              sign in and start your Becoming journey.
             </p>
             <Button asChild className="w-full bg-pacific hover:bg-pacific/90">
               <Link href="/auth/login">Go to Sign In</Link>
