@@ -45,7 +45,7 @@ export default function LoginPage() {
         <Card className="border-silver/20">
           <CardHeader>
             <CardTitle className="text-2xl text-primary">Welcome Back</CardTitle>
-            <CardDescription className="text-muted">Sign in to continue your Becoming 2026 journey</CardDescription>
+            <CardDescription className="text-muted">Sign in to continue your Becoming journey</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleLogin}>
