@@ -1,5 +1,6 @@
 "use client"
 
+import { useCalendar } from "./calendar-provider"
 import type React from "react"
 
 import { useState, useRef, useCallback } from "react"
@@ -18,6 +19,11 @@ interface CollageImage {
 }
 
 export function AnnualCollage() {
+  const { year } = useCalendar()
+  return <AnnualBoard key={year} year={year} />
+}
+
+function AnnualBoard({ year }: { year: number }) {
   const [images, setImages] = useState<CollageImage[]>([])
   const [annualTheme, setAnnualTheme] = useState("Transformation")
   const [isDragging, setIsDragging] = useState(false)
@@ -90,7 +96,7 @@ export function AnnualCollage() {
         {/* Header */}
         <div className="text-center mb-12 space-y-4">
           <h1 className="font-serif text-6xl sm:text-7xl md:text-8xl font-light tracking-wide text-ink">
-            BECOMING 2026
+            BECOMING {year}
           </h1>
           {editingTheme ? (
             <input
