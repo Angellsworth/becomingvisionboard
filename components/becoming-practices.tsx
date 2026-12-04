@@ -13,7 +13,7 @@ interface BecomingPracticesProps {
 }
 
 export function BecomingPractices({ month, year }: BecomingPracticesProps) {
-  const { practices, ready, busy, status, retry, add, remove, edit, pause, toggle } = usePractices(year, month)
+  const { practices, ready, busy, status, legacy, importLegacy, dismissLegacy, retry, add, remove, edit, pause, toggle } = usePractices(year, month)
   const { today } = useCalendar()
   const currentMonth = today.getFullYear() === year && today.toLocaleString("en-US", {month:"long"}).toLowerCase() === month
   const [newPractice, setNewPractice] = useState("")
@@ -37,6 +37,7 @@ export function BecomingPractices({ month, year }: BecomingPracticesProps) {
         </div>
 
         <p role="status" className="text-sm mb-3">{status} {status.startsWith("Not confirmed") && <button onClick={retry} disabled={busy} className="underline">Retry save</button>}</p>
+        {legacy && <div className="mb-4 text-sm"><p>{legacy.length} older practices found on this browser. Review them and import only if they belong to you.</p><ul className="list-disc pl-5 my-2">{legacy.map((p,i)=><li key={i}>{p.text} — {p.completedDays.length} recorded dates{p.isPaused ? " (paused)" : ""}</li>)}</ul><button disabled={busy} className="underline mr-4" onClick={() => { if (window.confirm("Import these practices into your signed-in account?")) void importLegacy() }}>Import my practices</button><button disabled={busy} className="underline" onClick={dismissLegacy}>Not now</button></div>}
         {!currentMonth && <p className="text-sm mb-3">Daily check-ins are available for the current month.</p>}
         <fieldset disabled={busy} className="space-y-3">
           {practices.map((practice) => (
