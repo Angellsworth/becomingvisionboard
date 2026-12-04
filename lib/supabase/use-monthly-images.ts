@@ -73,5 +73,5 @@ export function useMonthlyImages<T>(year: number, month: string) {
     window.addEventListener("beforeunload", warn)
     return () => window.removeEventListener("beforeunload", warn)
   }, [dirty])
-  return { images, status, dirty, change, legacy, dismissLegacy: () => setLegacy(null), importLegacy: () => { if (legacy && current.current?.length === 0) { change(() => legacy); setLegacy(null) } }, retry: () => { if (current.current) save(current.current) } }
+  return { ownerId: owner.current, images, status, dirty, change, legacy, dismissLegacy: () => setLegacy(null), importLegacy: () => { if (legacy && current.current?.length === 0) { change(() => legacy); setLegacy(null) } }, retry: () => { if (current.current) save(current.current) } }
 }
