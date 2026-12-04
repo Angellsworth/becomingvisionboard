@@ -48,3 +48,18 @@ export function useVisionImage(url: string, storagePath?: string) {
   },[storagePath])
   return {src:storagePath ? (resolved?.path===storagePath?resolved.url:undefined) : url, failed:!!storagePath && failed===storagePath}
 }
+
+export function isLegacyImage(image: {url:string;storagePath?:string}) {
+  return !image.storagePath && /^data:image\/(jpeg|png|webp);base64,/i.test(image.url)
+}
+
+// Keep the original board entry until the uploaded object can be retrieved.
+export async function convertLegacyImage(url:string, owner:string) {
+  if (!/^data:image\/(jpeg|png|webp);base64,/i.test(url)) throw Error("Unsupported legacy image")
+  const response = await fetch(url)
+  const blob = await response.blob()
+  const path = await uploadVisionImage(new File([blob],"legacy-image",{type:blob.type}),owner)
+  const {data,error} = await createBrowserClient().storage.from(bucket).download(path)
+  if(error || !data || !data.size) throw Error("Could not verify uploaded image")
+  return path
+}
