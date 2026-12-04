@@ -1,7 +1,7 @@
 "use client"
 import { useRef, useState } from "react"
 import type { PointerEvent, KeyboardEvent } from "react"
-import { X, RotateCcw, RotateCw } from "lucide-react"
+import { RotateCw } from "lucide-react"
 import { useVisionImage } from "@/lib/supabase/vision-images"
 
 export interface VisionImage {
@@ -10,50 +10,53 @@ export interface VisionImage {
 export function clampPosition(image:VisionImage,x:number,y:number) {
   return {x:Math.max(0,Math.min(Math.max(0,100-image.width),x)),y:Math.max(0,Math.min(Math.max(0,100-image.height),y))}
 }
-export function DraggableVisionImage({image,onRemove,onUpdatePosition,onRotate}:{image:VisionImage;onRemove:(id:string)=>void;onUpdatePosition:(id:string,x:number,y:number)=>void;onRotate:(id:string,angle:number)=>void}) {
-  const {src,failed}=useVisionImage(image.url,image.storagePath)
-  const [preview,setPreview]=useState<{x:number;y:number}|null>(null)
-  const drag=useRef<{id:number;clientX:number;clientY:number;x:number;y:number;width:number;height:number}|null>(null)
-  function start(e:PointerEvent<HTMLDivElement>) {
-    if(!e.isPrimary || e.button!==0 || (e.target as Element).closest("button")) return
-    const parent=e.currentTarget.parentElement
-    if(!parent || !parent.clientWidth || !parent.clientHeight) return
-    e.currentTarget.setPointerCapture(e.pointerId)
-    drag.current={id:e.pointerId,clientX:e.clientX,clientY:e.clientY,x:image.x,y:image.y,width:parent.clientWidth,height:parent.clientHeight}
-    setPreview({x:image.x,y:image.y})
-  }
-  function position(e:PointerEvent<HTMLDivElement>) {
-    const d=drag.current
-    if(!d || d.id!==e.pointerId) return null
-    return clampPosition(image,d.x+(e.clientX-d.clientX)*100/d.width,d.y+(e.clientY-d.clientY)*100/d.height)
-  }
-  function finish(e:PointerEvent<HTMLDivElement>,commit:boolean) {
-    const d=drag.current
-    if(!d || d.id!==e.pointerId)return
-    const next=position(e)
-    drag.current=null
-    setPreview(null)
-    if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)
-    if(commit && next && (e.clientX!==d.clientX || e.clientY!==d.clientY))onUpdatePosition(image.id,next.x,next.y)
-  }
-  function keyboard(e:KeyboardEvent<HTMLDivElement>) {
-    if(e.target!==e.currentTarget || drag.current)return
-    const offsets:Record<string,[number,number]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}
-    const offset=offsets[e.key]
-    if(!offset)return
-    e.preventDefault()
-    const step=e.shiftKey?5:1
-    const next=clampPosition(image,image.x+offset[0]*step,image.y+offset[1]*step)
-    onUpdatePosition(image.id,next.x,next.y)
-  }
-  const p=preview??image
-  return <div tabIndex={0} role="group" aria-label="Vision board image. Use arrow keys to move." className="absolute group cursor-move touch-none select-none focus-visible:outline focus-visible:outline-2 focus-visible:outline-dusk-blue" style={{left:p.x+"%",top:p.y+"%",width:image.width+"%",height:image.height+"%",transform:"rotate("+image.rotation+"deg)",zIndex:preview?1000:image.zIndex}} onPointerDown={start} onPointerMove={e=>{const next=position(e);if(next)setPreview(next)}} onPointerUp={e=>finish(e,true)} onPointerCancel={e=>finish(e,false)} onLostPointerCapture={e=>finish(e,false)} onKeyDown={keyboard}>
-    <img src={src||"/placeholder.svg"} alt={failed?"Image unavailable — refresh to retry":"Vision board image"} draggable={false} className="w-full h-full object-cover rounded-sm shadow-lg pointer-events-none"/>
-    <div className="absolute bottom-0 left-0 flex gap-1 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100">
-      <button type="button" aria-label="Rotate counterclockwise" title="Rotate left" onClick={()=>onRotate(image.id,image.rotation-5)} className="w-8 h-8 rounded-full bg-paper text-ink shadow flex items-center justify-center"><RotateCcw className="w-4 h-4"/></button>
-      <button type="button" aria-label="Straighten image" title="Straighten" onClick={()=>onRotate(image.id,0)} className="w-8 h-8 rounded-full bg-paper text-ink shadow text-xs">0°</button>
-      <button type="button" aria-label="Rotate clockwise" title="Rotate right" onClick={()=>onRotate(image.id,image.rotation+5)} className="w-8 h-8 rounded-full bg-paper text-ink shadow flex items-center justify-center"><RotateCw className="w-4 h-4"/></button>
-    </div>
-    <button type="button" aria-label="Remove image from vision board" onClick={()=>{if(window.confirm("Remove this image from your vision board?"))onRemove(image.id)}} className="absolute top-0 right-0 w-8 h-8 bg-vintage-berry text-white rounded-full opacity-100 sm:opacity-0 sm:group-hover:opacity-100 sm:group-focus-within:opacity-100 flex items-center justify-center"><X className="w-4 h-4"/></button>
-  </div>
+export function DraggableVisionImage({image,editing,selected,onSelect,onChange}:{image:VisionImage;editing:boolean;selected:boolean;onSelect:()=>void;onChange:(patch:Partial<VisionImage>)=>void}) {
+ const {src,failed}=useVisionImage(image.url,image.storagePath)
+ const [preview,setPreview]=useState<Partial<VisionImage>|null>(null)
+ const drag=useRef<{id:number;mode:string;px:number;py:number;cx:number;cy:number;w:number;h:number;initial:VisionImage}|null>(null)
+ function start(e:PointerEvent<HTMLDivElement>) {
+   if(!editing||!e.isPrimary||e.button!==0)return
+   const parent=e.currentTarget.parentElement
+   if(!parent||!parent.clientWidth||!parent.clientHeight)return
+   const rect=e.currentTarget.getBoundingClientRect()
+   onSelect()
+   e.currentTarget.setPointerCapture(e.pointerId)
+   drag.current={id:e.pointerId,mode:(e.target as HTMLElement).dataset.handle||"move",px:e.clientX,py:e.clientY,cx:rect.left+rect.width/2,cy:rect.top+rect.height/2,w:parent.clientWidth,h:parent.clientHeight,initial:image}
+ }
+ function calculate(e:PointerEvent<HTMLDivElement>) {
+   const d=drag.current
+   if(!d||d.id!==e.pointerId)return null
+   const i=d.initial,dx=e.clientX-d.px,dy=e.clientY-d.py
+   if(d.mode==="rotate"){
+     const a=Math.atan2(e.clientY-d.cy,e.clientX-d.cx)-Math.atan2(d.py-d.cy,d.px-d.cx)
+     return {rotation:((i.rotation+a*180/Math.PI+540)%360)-180}
+   }
+   if(d.mode==="resize"){
+     const a=i.rotation*Math.PI/180
+     const localX=dx*Math.cos(a)+dy*Math.sin(a),localY=-dx*Math.sin(a)+dy*Math.cos(a)
+     const scale=Math.max(0.25,Math.min(100/i.width,100/i.height,1+(localX*i.width*d.w/100+localY*i.height*d.h/100)/((i.width*d.w/100)**2+(i.height*d.h/100)**2)))
+     const width=i.width*scale,height=i.height*scale
+     return {width,height,...clampPosition({...i,width,height},i.x+(i.width-width)/2,i.y+(i.height-height)/2)}
+   }
+   return clampPosition(i,i.x+dx*100/d.w,i.y+dy*100/d.h)
+ }
+ function finish(e:PointerEvent<HTMLDivElement>,commit:boolean){
+   const d=drag.current
+   if(!d||d.id!==e.pointerId)return
+   const next=calculate(e)
+   drag.current=null;setPreview(null)
+   if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId)
+   if(commit&&next&&(e.clientX!==d.px||e.clientY!==d.py))onChange(next)
+ }
+ function keyboard(e:KeyboardEvent<HTMLDivElement>){
+   if(!editing||e.target!==e.currentTarget)return
+   const offsets:Record<string,[number,number]>={ArrowLeft:[-1,0],ArrowRight:[1,0],ArrowUp:[0,-1],ArrowDown:[0,1]}
+   const o=offsets[e.key];if(!o)return
+   e.preventDefault();onSelect();onChange(clampPosition(image,image.x+o[0],image.y+o[1]))
+ }
+ const p={...image,...preview}
+ return <div tabIndex={editing?0:undefined} onFocus={editing?onSelect:undefined} aria-label={editing?"Photo. Arrow keys move it.":undefined} className={"absolute select-none "+(editing?"touch-none cursor-move":"")} style={{left:p.x+"%",top:p.y+"%",width:p.width+"%",height:p.height+"%",transform:"rotate("+p.rotation+"deg)",zIndex:selected&&editing?100000:p.zIndex}} onPointerDown={start} onPointerMove={e=>{const next=calculate(e);if(next)setPreview(next)}} onPointerUp={e=>finish(e,true)} onPointerCancel={e=>finish(e,false)} onLostPointerCapture={e=>finish(e,false)} onKeyDown={keyboard}>
+ <img src={src||"/placeholder.svg"} alt={failed?"Image unavailable":"Vision board photo"} draggable={false} className="w-full h-full object-cover rounded-sm shadow-lg pointer-events-none"/>
+ {editing&&selected&&<><div className="absolute inset-0 border-2 border-dusk-blue pointer-events-none"/><div data-handle="rotate" title="Drag to rotate" className="absolute top-0 left-1/2 -translate-x-1/2 w-8 h-8 rounded-full bg-white border-2 border-dusk-blue cursor-grab flex items-center justify-center"><RotateCw className="w-4 h-4 pointer-events-none"/></div><div data-handle="resize" title="Drag to resize" className="absolute bottom-0 right-0 w-7 h-7 bg-white border-2 border-dusk-blue cursor-nwse-resize"/></>}
+ </div>
 }
