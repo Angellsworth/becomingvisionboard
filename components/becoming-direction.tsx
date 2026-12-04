@@ -1,6 +1,7 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
+import { useMonthlyText } from "@/lib/supabase/use-monthly-text"
 import { Sparkles } from "lucide-react"
 
 interface BecomingDirectionProps {
@@ -9,21 +10,8 @@ interface BecomingDirectionProps {
 }
 
 export function BecomingDirection({ month, year }: BecomingDirectionProps) {
-  const [direction, setDirection] = useState("")
+  const { value: direction, change: setDirection, ready, status, dirty, legacy, importLegacy, dismissLegacy, retry } = useMonthlyText(year, month, "direction")
   const [isEditing, setIsEditing] = useState(false)
-
-  useEffect(() => {
-    const saved = localStorage.getItem(`direction-${year}-${month}`) ?? (year === 2026 ? localStorage.getItem(`direction-${month}`) : null)
-    if (saved) {
-      setDirection(saved)
-    }
-  }, [month, year])
-
-  useEffect(() => {
-    if (direction) {
-      localStorage.setItem(`direction-${year}-${month}`, direction)
-    }
-  }, [direction, month, year])
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -34,10 +22,13 @@ export function BecomingDirection({ month, year }: BecomingDirectionProps) {
         </div>
 
         <div className="space-y-2">
-          <label className="block font-serif text-lg text-dusk-blue">This month I am becoming...</label>
+          <label htmlFor="becoming-direction" className="block font-serif text-lg text-dusk-blue">This month I am becoming...</label>
 
-          {isEditing ? (
+          <p role="status" className="text-sm">{status} {dirty && <button type="button" onClick={retry} className="underline">Retry save</button>}</p>
+          {legacy && <div className="text-sm"><p>Older intentions were found on this browser. Import only if they belong to you.</p><button type="button" className="underline mr-4" onClick={importLegacy}>Import my intention</button><button type="button" className="underline" onClick={dismissLegacy}>Not now</button></div>}
+          {!ready ? null : isEditing ? (
             <textarea
+              id="becoming-direction"
               value={direction}
               onChange={(e) => setDirection(e.target.value)}
               onBlur={() => setIsEditing(false)}
@@ -47,16 +38,18 @@ export function BecomingDirection({ month, year }: BecomingDirectionProps) {
               autoFocus
             />
           ) : (
-            <div
+            <button
+              type="button"
+              id="becoming-direction"
               onClick={() => setIsEditing(true)}
-              className="w-full px-4 py-3 bg-paper/50 border border-silver/20 rounded-md cursor-pointer hover:border-pacific-blue/50 transition-colors min-h-[100px] leading-relaxed"
+              className="w-full px-4 py-3 bg-paper/50 border border-silver/20 rounded-md text-left cursor-pointer hover:border-pacific-blue/50 transition-colors min-h-[100px] leading-relaxed"
             >
               {direction ? (
                 <p className="text-ink">{direction}</p>
               ) : (
                 <p className="text-grape-soda/60 italic">Click to write your becoming direction...</p>
               )}
-            </div>
+            </button>
           )}
         </div>
       </div>
