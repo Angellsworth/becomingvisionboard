@@ -4,7 +4,7 @@ import type React from "react"
 import { useMonthlyImages } from "@/lib/supabase/use-monthly-images"
 import { useState, useRef, useCallback } from "react"
 import { Upload, X } from "lucide-react"
-import { uploadVisionImage, useVisionImage } from "@/lib/supabase/vision-images"
+import { uploadVisionImage, useVisionImage, isLegacyImage, convertLegacyImage } from "@/lib/supabase/vision-images"
 import { cn } from "@/lib/utils"
 
 interface CollageImage {
@@ -57,12 +57,17 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
     if (files.length > 0) {
       addImages(files)
     }
-  }, [])
+  }
 
-  const addImages = (files: File[]) => {
-    files.forEach((file) => {
-      const reader = new FileReader()
-      reader.onload = (e) => {
+  const addImages = async (files: File[]) => {
+    if (!ownerId || uploading.current) return
+    uploading.current = true
+    setUploadStatus("Uploading images…")
+    let failures = 0
+    try {
+      for (const file of files) {
+        try {
+          const storagePath = await uploadVisionImage(file, ownerId)
         const newImage: CollageImage = {
           id: crypto.randomUUID(),
           url: "",
@@ -84,6 +89,24 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
     }
   }
 
+  const convertOlderImages = async () => {
+    if (!ownerId || uploading.current || dirty) return
+    uploading.current = true
+    setUploadStatus("Converting older images…")
+    let failures = 0
+    try {
+      for (const image of images.filter(isLegacyImage)) {
+        try {
+          const storagePath = await convertLegacyImage(image.url, ownerId)
+          setImages(prev => prev.map(item => item.id === image.id && item.url === image.url && !item.storagePath ? {...item, url: "", storagePath} : item))
+        } catch { failures++ }
+      }
+    } finally {
+      uploading.current = false
+      setUploadStatus(failures ? `${failures} image(s) could not convert; originals retained.` : "")
+    }
+  }
+
   const removeImage = (id: string) => {
     setImages((prev) => prev.filter((img) => img.id !== id))
   }
@@ -102,6 +125,7 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
     <div>
       <h2 className="font-serif text-3xl font-light text-ink mb-6 text-center">Monthly Vision</h2>
       <p role="status" className="text-center text-sm mb-4">{uploadStatus || status} {dirty && <button onClick={retry} className="underline">Retry save</button>}</p>
+      {images.some(isLegacyImage) && <div className="text-center mb-4"><button disabled={dirty || uploading.current} className="underline text-sm" onClick={convertOlderImages}>Move older images to private storage</button></div>}
       {legacy && <div className="mb-4 text-sm text-center"><p>Older images were found on this browser. Import only if they belong to you.</p><button className="underline mr-4" onClick={importLegacy}>Import my images</button><button className="underline" onClick={dismissLegacy}>Not now</button></div>}
 
       <div
