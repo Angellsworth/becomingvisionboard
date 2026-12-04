@@ -6,11 +6,13 @@ import type React from "react"
 
 import { useState, useRef, useCallback } from "react"
 import { Upload, X } from "lucide-react"
+import { uploadVisionImage, useVisionImage } from "@/lib/supabase/vision-images"
 import { cn } from "@/lib/utils"
 
 interface CollageImage {
   id: string
   url: string
+  storagePath?: string
   x: number
   y: number
   width: number
@@ -25,13 +27,15 @@ export function AnnualCollage() {
 }
 
 function AnnualBoard({ year }: { year: number }) {
-  const { board, status, dirty, change, retry } = useAnnualBoard<CollageImage>(year)
+  const { ownerId, board, status, dirty, change, retry } = useAnnualBoard<CollageImage>(year)
   const images = board?.images ?? []
   const annualTheme = board?.theme ?? ""
   const setImages = (update: (previous: CollageImage[]) => CollageImage[]) => change(previous => ({ ...previous, images: update(previous.images) }))
   const setAnnualTheme = (theme: string) => change(previous => ({ ...previous, theme }))
   const [isDragging, setIsDragging] = useState(false)
   const [editingTheme, setEditingTheme] = useState(false)
+  const [uploadStatus, setUploadStatus] = useState("")
+  const uploading = useRef(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
   const canvasRef = useRef<HTMLDivElement>(null)
 
@@ -45,7 +49,7 @@ function AnnualBoard({ year }: { year: number }) {
     setIsDragging(false)
   }, [])
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
+  const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
     setIsDragging(false)
 
@@ -53,22 +57,28 @@ function AnnualBoard({ year }: { year: number }) {
     if (files.length > 0) {
       addImages(files)
     }
-  }, [])
+  }
 
-  const handleFileInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []).filter((file) => file.type.startsWith("image/"))
     if (files.length > 0) {
       addImages(files)
     }
-  }, [])
+  }
 
-  const addImages = (files: File[]) => {
-    files.forEach((file, index) => {
-      const reader = new FileReader()
-      reader.onload = (e) => {
+  const addImages = async (files: File[]) => {
+    if (!ownerId || uploading.current) return
+    uploading.current = true
+    setUploadStatus("Uploading images…")
+    let failures = 0
+    try {
+      for (const file of files) {
+        try {
+          const storagePath = await uploadVisionImage(file, ownerId)
         const newImage: CollageImage = {
           id: crypto.randomUUID(),
-          url: e.target?.result as string,
+          url: "",
+          storagePath,
           x: Math.random() * 60 + 10,
           y: Math.random() * 60 + 10,
           width: Math.random() * 15 + 15,
@@ -77,9 +87,13 @@ function AnnualBoard({ year }: { year: number }) {
           zIndex: 0,
         }
         setImages((prev) => [...prev, { ...newImage, zIndex: prev.length }])
+        } catch { failures++ }
       }
-      reader.readAsDataURL(file)
-    })
+    } finally {
+      uploading.current = false
+      setUploadStatus(failures ? `${failures} image(s) could not upload. Choose JPEG, PNG or WebP and retry.` : "")
+      if (fileInputRef.current) fileInputRef.current.value = ""
+    }
   }
 
   const removeImage = (id: string) => {
@@ -124,7 +138,7 @@ function AnnualBoard({ year }: { year: number }) {
           )}
         </div>
 
-        <div className="mb-4 text-center text-sm" role="status">{status} {dirty && <button onClick={retry} className="underline">Retry save</button>}</div>
+        <div className="mb-4 text-center text-sm" role="status">{uploadStatus || status} {dirty && <button onClick={retry} className="underline">Retry save</button>}</div>
         {/* Collage Canvas */}
         <div
           ref={canvasRef}
@@ -168,7 +182,7 @@ function AnnualBoard({ year }: { year: number }) {
           <input
             ref={fileInputRef}
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp"
             multiple
             onChange={handleFileInput}
             className="hidden"
@@ -206,6 +220,7 @@ interface CollageImageComponentProps {
 
 function CollageImageComponent({ image, onRemove, onUpdatePosition }: CollageImageComponentProps) {
   const [isDragging, setIsDragging] = useState(false)
+  const { src, failed } = useVisionImage(image.url, image.storagePath)
   const dragStartPos = useRef({ x: 0, y: 0 })
 
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -252,8 +267,8 @@ function CollageImageComponent({ image, onRemove, onUpdatePosition }: CollageIma
       onMouseLeave={handleMouseUp}
     >
       <img
-        src={image.url || "/placeholder.svg"}
-        alt="Collage"
+        src={src || "/placeholder.svg"}
+        alt={failed ? "Image unavailable — refresh to retry" : "Collage"}
         className="w-full h-full object-cover rounded-sm shadow-lg"
         draggable={false}
       />
