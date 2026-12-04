@@ -162,6 +162,7 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
             image={image}
             onRemove={removeImage}
             onUpdatePosition={updateImagePosition}
+              onRotate={(id,angle)=>setImages(prev=>prev.map(img=>img.id===id?{...img,rotation:Math.max(-45,Math.min(45,angle))}:img))}
           />
         ))}
 
