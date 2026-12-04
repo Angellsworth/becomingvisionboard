@@ -4,11 +4,13 @@ import type React from "react"
 import { useMonthlyImages } from "@/lib/supabase/use-monthly-images"
 import { useState, useRef, useCallback } from "react"
 import { Upload, X } from "lucide-react"
+import { uploadVisionImage, useVisionImage } from "@/lib/supabase/vision-images"
 import { cn } from "@/lib/utils"
 
 interface CollageImage {
   id: string
   url: string
+  storagePath?: string
   x: number
   y: number
   width: number
@@ -23,9 +25,11 @@ interface MonthlyCollageProps {
 }
 
 export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
-  const { images: loadedImages, status, dirty, change: setImages, legacy, importLegacy, dismissLegacy, retry } = useMonthlyImages<CollageImage>(year, month)
+  const { ownerId, images: loadedImages, status, dirty, change: setImages, legacy, importLegacy, dismissLegacy, retry } = useMonthlyImages<CollageImage>(year, month)
   const images = loadedImages ?? []
   const [isDragging, setIsDragging] = useState(false)
+  const [uploadStatus, setUploadStatus] = useState("")
+  const uploading = useRef(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
   const handleDragOver = useCallback((e: React.DragEvent) => {
@@ -38,7 +42,7 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
     setIsDragging(false)
   }, [])
 
-  const handleDrop = useCallback((e: React.DragEvent) => {
+  const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
     setIsDragging(false)
 
@@ -46,9 +50,9 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
     if (files.length > 0) {
       addImages(files)
     }
-  }, [])
+  }
 
-  const handleFileInput = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileInput = (e: React.ChangeEvent<HTMLInputElement>) => {
     const files = Array.from(e.target.files || []).filter((file) => file.type.startsWith("image/"))
     if (files.length > 0) {
       addImages(files)
@@ -61,7 +65,8 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
       reader.onload = (e) => {
         const newImage: CollageImage = {
           id: crypto.randomUUID(),
-          url: e.target?.result as string,
+          url: "",
+          storagePath,
           x: Math.random() * 60 + 10,
           y: Math.random() * 60 + 10,
           width: Math.random() * 12 + 18,
@@ -70,9 +75,13 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
           zIndex: 0,
         }
         setImages((prev) => [...prev, { ...newImage, zIndex: prev.length }])
+        } catch { failures++ }
       }
-      reader.readAsDataURL(file)
-    })
+    } finally {
+      uploading.current = false
+      setUploadStatus(failures ? `${failures} image(s) could not upload. Choose JPEG, PNG or WebP and retry.` : "")
+      if (fileInputRef.current) fileInputRef.current.value = ""
+    }
   }
 
   const removeImage = (id: string) => {
@@ -92,7 +101,7 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
   return (
     <div>
       <h2 className="font-serif text-3xl font-light text-ink mb-6 text-center">Monthly Vision</h2>
-      <p role="status" className="text-center text-sm mb-4">{status} {dirty && <button onClick={retry} className="underline">Retry save</button>}</p>
+      <p role="status" className="text-center text-sm mb-4">{uploadStatus || status} {dirty && <button onClick={retry} className="underline">Retry save</button>}</p>
       {legacy && <div className="mb-4 text-sm text-center"><p>Older images were found on this browser. Import only if they belong to you.</p><button className="underline mr-4" onClick={importLegacy}>Import my images</button><button className="underline" onClick={dismissLegacy}>Not now</button></div>}
 
       <div
@@ -131,7 +140,7 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
           />
         ))}
 
-        <input ref={fileInputRef} type="file" accept="image/*" multiple onChange={handleFileInput} className="hidden" />
+        <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleFileInput} className="hidden" />
       </div>
 
       {images.length > 0 && (
@@ -157,6 +166,7 @@ interface MonthlyCollageImageProps {
 
 function MonthlyCollageImage({ image, onRemove, onUpdatePosition }: MonthlyCollageImageProps) {
   const [isDragging, setIsDragging] = useState(false)
+  const { src, failed } = useVisionImage(image.url, image.storagePath)
   const dragStartPos = useRef({ x: 0, y: 0 })
 
   const handleMouseDown = (e: React.MouseEvent) => {
@@ -205,8 +215,8 @@ function MonthlyCollageImage({ image, onRemove, onUpdatePosition }: MonthlyColla
       onMouseLeave={handleMouseUp}
     >
       <img
-        src={image.url || "/placeholder.svg"}
-        alt="Monthly collage"
+        src={src || "/placeholder.svg"}
+        alt={failed ? "Image unavailable — refresh to retry" : "Monthly collage"}
         className="w-full h-full object-cover rounded-sm shadow-lg"
         draggable={false}
       />
