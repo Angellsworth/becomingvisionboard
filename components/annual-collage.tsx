@@ -6,7 +6,7 @@ import type React from "react"
 
 import { useState, useRef, useCallback } from "react"
 import { Upload, X } from "lucide-react"
-import { uploadVisionImage, useVisionImage } from "@/lib/supabase/vision-images"
+import { uploadVisionImage, useVisionImage, isLegacyImage, convertLegacyImage } from "@/lib/supabase/vision-images"
 import { downloadLegacyBackup } from "@/lib/legacy-backup"
 import { cn } from "@/lib/utils"
 
@@ -97,6 +97,24 @@ function AnnualBoard({ year }: { year: number }) {
     }
   }
 
+  const convertOlderImages = async () => {
+    if (!ownerId || uploading.current || dirty) return
+    uploading.current = true
+    setUploadStatus("Converting older images…")
+    let failures = 0
+    try {
+      for (const image of images.filter(isLegacyImage)) {
+        try {
+          const storagePath = await convertLegacyImage(image.url, ownerId)
+          setImages(prev => prev.map(item => item.id === image.id && item.url === image.url && !item.storagePath ? {...item, url: "", storagePath} : item))
+        } catch { failures++ }
+      }
+    } finally {
+      uploading.current = false
+      setUploadStatus(failures ? `${failures} image(s) could not convert; originals retained.` : "")
+    }
+  }
+
   const removeImage = (id: string) => {
     setImages((prev) => prev.filter((img) => img.id !== id))
   }
@@ -141,6 +159,7 @@ function AnnualBoard({ year }: { year: number }) {
 
         <div className="mb-4 text-center text-sm" role="status">{uploadStatus || status} {dirty && <button onClick={retry} className="underline">Retry save</button>}</div>
         <div className="text-center mb-4"><button className="text-sm underline" onClick={() => { try { const count = downloadLegacyBackup(); setUploadStatus(count ? "Backup downloaded. Keep it private." : "No older browser entries found.") } catch { setUploadStatus("Could not export browser backup.") } }}>Download older browser data backup</button></div>
+        {images.some(isLegacyImage) && <div className="text-center mb-4"><button disabled={dirty || uploading.current} className="underline text-sm" onClick={convertOlderImages}>Move older images to private storage</button></div>}
         {/* Collage Canvas */}
         <div
           ref={canvasRef}
