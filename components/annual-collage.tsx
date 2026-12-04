@@ -199,6 +199,7 @@ function AnnualBoard({ year }: { year: number }) {
               image={image}
               onRemove={removeImage}
               onUpdatePosition={updateImagePosition}
+              onRotate={(id,angle)=>setImages(prev=>prev.map(img=>img.id===id?{...img,rotation:Math.max(-45,Math.min(45,angle))}:img))}
             />
           ))}
 
@@ -229,7 +230,7 @@ function AnnualBoard({ year }: { year: number }) {
         {/* Instructions */}
         <div className="mt-12 text-center text-grape-soda text-sm space-y-2">
           <p>Create your visual vision for the year ahead</p>
-          <p className="text-xs">Drag or use arrow keys to rearrange • Tap × to remove</p>
+          <p className="text-xs">Drag to rearrange • Use rotation controls to tilt • Tap × to remove</p>
         </div>
       </div>
     </div>
