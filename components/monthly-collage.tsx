@@ -2,10 +2,10 @@
 
 import type React from "react"
 import { useMonthlyImages } from "@/lib/supabase/use-monthly-images"
-import { useState, useRef, useCallback } from "react"
+import { useState, useRef, useEffect } from "react"
 import { Upload } from "lucide-react"
 import { uploadVisionImage, isLegacyImage, convertLegacyImage } from "@/lib/supabase/vision-images"
-import { DraggableVisionImage, clampPosition } from "./draggable-vision-image"
+import { DraggableVisionImage } from "./draggable-vision-image"
 import { cn } from "@/lib/utils"
 
 interface CollageImage {
@@ -26,27 +26,39 @@ interface MonthlyCollageProps {
 }
 
 export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
-  const { ownerId, images: loadedImages, status, dirty, change: setImages, legacy, importLegacy, dismissLegacy, retry } = useMonthlyImages<CollageImage>(year, month)
-  const images = loadedImages ?? []
+  const { ownerId, images: loadedImages, status, dirty, change: persistImages, legacy, importLegacy, dismissLegacy, retry } = useMonthlyImages<CollageImage>(year, month)
+  const savedImages = loadedImages ?? []
+  const [draft,setDraft]=useState<CollageImage[]|null>(null)
+  const [selected,setSelected]=useState<string|null>(null)
+  const images=draft??savedImages
+  const editing=draft!==null
+  const setImages=(update:(prev:CollageImage[])=>CollageImage[])=>setDraft(prev=>prev===null?prev:update(prev))
+  useEffect(()=>{
+    if(!editing)return
+    const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=""}
+    window.addEventListener("beforeunload",warn)
+    return ()=>window.removeEventListener("beforeunload",warn)
+  },[editing])
   const [isDragging, setIsDragging] = useState(false)
   const [uploadStatus, setUploadStatus] = useState("")
   const uploading = useRef(false)
   const fileInputRef = useRef<HTMLInputElement>(null)
 
-  const handleDragOver = useCallback((e: React.DragEvent) => {
+  const handleDragOver = (e: React.DragEvent) => {
     e.preventDefault()
-    setIsDragging(true)
-  }, [])
+    if(editing)setIsDragging(true)
+  }
 
-  const handleDragLeave = useCallback((e: React.DragEvent) => {
+  const handleDragLeave = (e: React.DragEvent) => {
     e.preventDefault()
     setIsDragging(false)
-  }, [])
+  }
 
   const handleDrop = (e: React.DragEvent) => {
     e.preventDefault()
     setIsDragging(false)
 
+    if(!editing)return
     const files = Array.from(e.dataTransfer.files).filter((file) => file.type.startsWith("image/"))
     if (files.length > 0) {
       addImages(files)
@@ -61,7 +73,7 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
   }
 
   const addImages = async (files: File[]) => {
-    if (!ownerId || uploading.current) return
+    if (!editing || !ownerId || uploading.current) return
     uploading.current = true
     setUploadStatus("Uploading images…")
     let failures = 0
@@ -91,7 +103,7 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
   }
 
   const convertOlderImages = async () => {
-    if (!ownerId || uploading.current || dirty) return
+    if (editing || !ownerId || uploading.current || dirty) return
     uploading.current = true
     setUploadStatus("Converting older images…")
     let failures = 0
@@ -99,7 +111,7 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
       for (const image of images.filter(isLegacyImage)) {
         try {
           const storagePath = await convertLegacyImage(image.url, ownerId)
-          setImages(prev => prev.map(item => item.id === image.id && item.url === image.url && !item.storagePath ? {...item, url: "", storagePath} : item))
+          persistImages(prev => prev.map(item => item.id === image.id && item.url === image.url && !item.storagePath ? {...item, url: "", storagePath} : item))
         } catch { failures++ }
       }
     } finally {
@@ -108,27 +120,26 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
     }
   }
 
-  const removeImage = (id: string) => {
-    setImages((prev) => prev.filter((img) => img.id !== id))
-  }
-
-  const updateImagePosition = (id: string, x: number, y: number) => {
-    setImages((prev) =>
-      prev.map((img) =>
-        img.id === id ? { ...img, ...clampPosition(img, x, y) } : img,
-      ),
-    )
-  }
-
   if (!loadedImages) return <p role="status" className="text-center">{status}</p>
 
   return (
     <div>
       <h2 className="font-serif text-3xl font-light text-ink mb-6 text-center">Monthly Vision</h2>
       <p role="status" className="text-center text-sm mb-4">{uploadStatus || status} {dirty && <button onClick={retry} className="underline">Retry save</button>}</p>
-      {images.some(isLegacyImage) && <div className="text-center mb-4"><button disabled={dirty || uploading.current} className="underline text-sm" onClick={convertOlderImages}>Move older images to private storage</button></div>}
-      {legacy && <div className="mb-4 text-sm text-center"><p>Older images were found on this browser. Import only if they belong to you.</p><button className="underline mr-4" onClick={importLegacy}>Import my images</button><button className="underline" onClick={dismissLegacy}>Not now</button></div>}
+      {!editing && images.some(isLegacyImage) && <div className="text-center mb-4"><button disabled={dirty || uploading.current} className="underline text-sm" onClick={convertOlderImages}>Move older images to private storage</button></div>}
+      {!editing && legacy && <div className="mb-4 text-sm text-center"><p>Older images were found on this browser. Import only if they belong to you.</p><button className="underline mr-4" onClick={importLegacy}>Import my images</button><button className="underline" onClick={dismissLegacy}>Not now</button></div>}
 
+      <div className="flex flex-wrap justify-center gap-3 my-4 text-sm">
+        {!editing ? <button disabled={dirty||!!uploadStatus&&uploading.current} className="rounded-md bg-dusk-blue text-white px-4 py-2" onClick={()=>{if(!uploading.current){setDraft(savedImages.map(i=>({...i})));setSelected(null)}}}>Edit Vision Board</button> : <>
+          <button disabled={uploading.current} className="rounded-md border px-4 py-2" onClick={()=>{if(!uploading.current){setDraft(null);setSelected(null)}}}>Cancel</button>
+          <button disabled={uploading.current} className="rounded-md bg-dusk-blue text-white px-4 py-2" onClick={()=>{if(draft&&!uploading.current){persistImages(()=>draft);setDraft(null);setSelected(null)}}}>Save arrangement</button>
+          {selected&&<>
+            <button onClick={()=>setImages(prev=>prev.map(i=>i.id===selected?{...i,zIndex:Math.max(0,...prev.map(p=>p.zIndex))+1}:i))}>Bring forward</button>
+            <button onClick={()=>setImages(prev=>prev.map(i=>i.id===selected?{...i,zIndex:Math.min(0,...prev.map(p=>p.zIndex))-1}:i))}>Send backward</button>
+            <button onClick={()=>{setImages(prev=>prev.filter(i=>i.id!==selected));setSelected(null)}}>Remove photo</button>
+          </>}
+        </>}
+      </div>
       <div
         onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
@@ -148,7 +159,7 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
               <p className="text-sm">Drag images or click to upload</p>
             </div>
             <button
-              onClick={() => fileInputRef.current?.click()}
+              onClick={() => {if(!editing){setDraft(savedImages.map(i=>({...i})));setSelected(null)} else fileInputRef.current?.click()}}
               className="px-6 py-3 bg-dusk-blue text-white rounded-md hover:bg-pacific-blue transition-colors font-medium"
             >
               Add Images
@@ -160,16 +171,17 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
           <DraggableVisionImage
             key={image.id}
             image={image}
-            onRemove={removeImage}
-            onUpdatePosition={updateImagePosition}
-              onRotate={(id,angle)=>setImages(prev=>prev.map(img=>img.id===id?{...img,rotation:Math.max(-45,Math.min(45,angle))}:img))}
+            editing={editing}
+              selected={selected===image.id}
+              onSelect={()=>setSelected(image.id)}
+              onChange={patch=>setImages(prev=>prev.map(img=>img.id===image.id?{...img,...patch}:img))}
           />
         ))}
 
         <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleFileInput} className="hidden" />
       </div>
 
-      {images.length > 0 && (
+      {editing && images.length > 0 && (
         <div className="mt-4 flex justify-center">
           <button
             onClick={() => fileInputRef.current?.click()}
