@@ -1,15 +1,11 @@
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState } from "react"
+import { usePractices, localDay, type Practice } from "@/lib/supabase/use-practices"
+import { useCalendar } from "./calendar-provider"
 import { Plus, X, Circle, CheckCircle2, Pause } from "lucide-react"
 import { cn } from "@/lib/utils"
 
-interface Practice {
-  id: string
-  text: string
-  isPaused: boolean
-  completedDays: string[] // ISO date strings
-}
 
 interface BecomingPracticesProps {
   month: string
@@ -17,63 +13,20 @@ interface BecomingPracticesProps {
 }
 
 export function BecomingPractices({ month, year }: BecomingPracticesProps) {
-  const [practices, setPractices] = useState<Practice[]>([])
+  const { practices, ready, busy, status, retry, add, remove, edit, pause, toggle } = usePractices(year, month)
+  const { today } = useCalendar()
+  const currentMonth = today.getFullYear() === year && today.toLocaleString("en-US", {month:"long"}).toLowerCase() === month
   const [newPractice, setNewPractice] = useState("")
   const [isAdding, setIsAdding] = useState(false)
 
-  useEffect(() => {
-    const saved = localStorage.getItem(`practices-${year}-${month}`) ?? (year === 2026 ? localStorage.getItem(`practices-${month}`) : null)
-    if (saved) {
-      setPractices(JSON.parse(saved))
-    }
-  }, [month, year])
-
-  useEffect(() => {
-    if (practices.length > 0) {
-      localStorage.setItem(`practices-${year}-${month}`, JSON.stringify(practices))
-    }
-  }, [practices, month, year])
-
   const addPractice = () => {
-    if (!newPractice.trim()) return
-
-    const practice: Practice = {
-      id: `${Date.now()}`,
-      text: newPractice,
-      isPaused: false,
-      completedDays: [],
-    }
-
-    setPractices([...practices, practice])
+    if (!newPractice.trim() || busy) return
+    void add(newPractice.trim())
     setNewPractice("")
     setIsAdding(false)
   }
 
-  const removePractice = (id: string) => {
-    setPractices(practices.filter((p) => p.id !== id))
-  }
-
-  const togglePractice = (id: string) => {
-    const today = new Date().toISOString().split("T")[0]
-    setPractices(
-      practices.map((p) => {
-        if (p.id !== id) return p
-        const isCompleted = p.completedDays.includes(today)
-        return {
-          ...p,
-          completedDays: isCompleted ? p.completedDays.filter((d) => d !== today) : [...p.completedDays, today],
-        }
-      }),
-    )
-  }
-
-  const togglePause = (id: string) => {
-    setPractices(practices.map((p) => (p.id === id ? { ...p, isPaused: !p.isPaused } : p)))
-  }
-
-  const updatePracticeText = (id: string, text: string) => {
-    setPractices(practices.map((p) => (p.id === id ? { ...p, text } : p)))
-  }
+  if (!ready) return <p role="status" className="text-center">{status}</p>
 
   return (
     <div className="max-w-3xl mx-auto">
@@ -83,15 +36,19 @@ export function BecomingPractices({ month, year }: BecomingPracticesProps) {
           <p className="text-grape-soda text-sm">Small, repeatable baby steps</p>
         </div>
 
-        <div className="space-y-3">
+        <p role="status" className="text-sm mb-3">{status} {status.startsWith("Not confirmed") && <button onClick={retry} disabled={busy} className="underline">Retry save</button>}</p>
+        {!currentMonth && <p className="text-sm mb-3">Daily check-ins are available for the current month.</p>}
+        <fieldset disabled={busy} className="space-y-3">
           {practices.map((practice) => (
             <PracticeItem
               key={practice.id}
               practice={practice}
-              onToggle={() => togglePractice(practice.id)}
-              onRemove={() => removePractice(practice.id)}
-              onTogglePause={() => togglePause(practice.id)}
-              onUpdateText={(text) => updatePracticeText(practice.id, text)}
+              today={localDay(today)}
+              canComplete={currentMonth}
+              onToggle={() => void toggle(practice, new Date())}
+              onRemove={() => { if (window.confirm("Remove this practice and its completion history?")) void remove(practice.id) }}
+              onTogglePause={() => void pause(practice)}
+              onUpdateText={(text) => void edit(practice.id, text)}
             />
           ))}
 
@@ -144,7 +101,7 @@ export function BecomingPractices({ month, year }: BecomingPracticesProps) {
               Add Practice
             </button>
           )}
-        </div>
+        </fieldset>
 
         {practices.length > 0 && (
           <div className="mt-8 pt-6 border-t border-grape-soda/20">
@@ -160,25 +117,20 @@ export function BecomingPractices({ month, year }: BecomingPracticesProps) {
 
 interface PracticeItemProps {
   practice: Practice
+  today: string
+  canComplete: boolean
   onToggle: () => void
   onRemove: () => void
   onTogglePause: () => void
   onUpdateText: (text: string) => void
 }
 
-function PracticeItem({ practice, onToggle, onRemove, onTogglePause, onUpdateText }: PracticeItemProps) {
+function PracticeItem({ practice, today, canComplete, onToggle, onRemove, onTogglePause, onUpdateText }: PracticeItemProps) {
   const [isEditing, setIsEditing] = useState(false)
   const [editText, setEditText] = useState(practice.text)
-  const today = new Date().toISOString().split("T")[0]
   const isCompletedToday = practice.completedDays.includes(today)
 
-  // Calculate visual depth based on recent completions (last 7 days)
-  const recentCompletions = practice.completedDays.filter((date) => {
-    const daysDiff = (new Date().getTime() - new Date(date).getTime()) / (1000 * 60 * 60 * 24)
-    return daysDiff <= 7
-  }).length
-
-  const depthOpacity = Math.min(0.3 + recentCompletions * 0.1, 1)
+  const depthOpacity = 1
 
   const handleSaveEdit = () => {
     if (editText.trim()) {
@@ -196,7 +148,9 @@ function PracticeItem({ practice, onToggle, onRemove, onTogglePause, onUpdateTex
     >
       <button
         onClick={onToggle}
-        disabled={practice.isPaused}
+        disabled={practice.isPaused || !canComplete}
+        aria-label={isCompletedToday ? "Undo today’s completion" : "Mark complete today"}
+        aria-pressed={isCompletedToday}
         className={cn(
           "flex-shrink-0 transition-all",
           practice.isPaused ? "opacity-40 cursor-not-allowed" : "hover:scale-110",
@@ -228,7 +182,7 @@ function PracticeItem({ practice, onToggle, onRemove, onTogglePause, onUpdateTex
         />
       ) : (
         <p
-          onClick={() => !practice.isPaused && setIsEditing(true)}
+          onClick={() => { if (!practice.isPaused) { setEditText(practice.text); setIsEditing(true) } }}
           className={cn(
             "flex-1 text-ink leading-relaxed cursor-pointer",
             practice.isPaused && "text-silver line-through",
@@ -238,7 +192,7 @@ function PracticeItem({ practice, onToggle, onRemove, onTogglePause, onUpdateTex
         </p>
       )}
 
-      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+      <div className="flex items-center gap-1 opacity-100 transition-opacity">
         <button
           onClick={onTogglePause}
           className="p-2 text-grape-soda hover:text-dusk-blue transition-colors"
