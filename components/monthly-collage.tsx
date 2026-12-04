@@ -3,8 +3,9 @@
 import type React from "react"
 import { useMonthlyImages } from "@/lib/supabase/use-monthly-images"
 import { useState, useRef, useCallback } from "react"
-import { Upload, X } from "lucide-react"
-import { uploadVisionImage, useVisionImage, isLegacyImage, convertLegacyImage } from "@/lib/supabase/vision-images"
+import { Upload } from "lucide-react"
+import { uploadVisionImage, isLegacyImage, convertLegacyImage } from "@/lib/supabase/vision-images"
+import { DraggableVisionImage, clampPosition } from "./draggable-vision-image"
 import { cn } from "@/lib/utils"
 
 interface CollageImage {
@@ -114,7 +115,7 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
   const updateImagePosition = (id: string, x: number, y: number) => {
     setImages((prev) =>
       prev.map((img) =>
-        img.id === id ? { ...img, x: Math.max(0, Math.min(80, x)), y: Math.max(0, Math.min(80, y)) } : img,
+        img.id === id ? { ...img, ...clampPosition(img, x, y) } : img,
       ),
     )
   }
@@ -156,7 +157,7 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
         )}
 
         {images.map((image) => (
-          <MonthlyCollageImage
+          <DraggableVisionImage
             key={image.id}
             image={image}
             onRemove={removeImage}
@@ -182,77 +183,3 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
   )
 }
 
-interface MonthlyCollageImageProps {
-  image: CollageImage
-  onRemove: (id: string) => void
-  onUpdatePosition: (id: string, x: number, y: number) => void
-}
-
-function MonthlyCollageImage({ image, onRemove, onUpdatePosition }: MonthlyCollageImageProps) {
-  const [isDragging, setIsDragging] = useState(false)
-  const { src, failed } = useVisionImage(image.url, image.storagePath)
-  const dragStartPos = useRef({ x: 0, y: 0 })
-
-  const handleMouseDown = (e: React.MouseEvent) => {
-    if (e.target instanceof HTMLButtonElement) return
-    setIsDragging(true)
-    const parent = e.currentTarget.parentElement
-    if (!parent) return
-    dragStartPos.current = {
-      x: e.clientX - (image.x * parent.offsetWidth) / 100,
-      y: e.clientY - (image.y * parent.offsetHeight) / 100,
-    }
-  }
-
-  const handleMouseMove = useCallback(
-    (e: MouseEvent) => {
-      if (!isDragging) return
-      const parent = document.querySelector("[data-monthly-collage]")
-      if (!parent) return
-      const rect = parent.getBoundingClientRect()
-      const x = ((e.clientX - dragStartPos.current.x) / rect.width) * 100
-      const y = ((e.clientY - dragStartPos.current.y) / rect.height) * 100
-      onUpdatePosition(image.id, x, y)
-    },
-    [isDragging, image.id, onUpdatePosition],
-  )
-
-  const handleMouseUp = useCallback(() => {
-    setIsDragging(false)
-  }, [])
-
-  return (
-    <div
-      data-monthly-collage
-      className={cn("absolute group cursor-move transition-shadow", isDragging ? "z-50 shadow-2xl" : "")}
-      style={{
-        left: `${image.x}%`,
-        top: `${image.y}%`,
-        width: `${image.width}%`,
-        height: `${image.height}%`,
-        transform: `rotate(${image.rotation}deg)`,
-        zIndex: isDragging ? 1000 : image.zIndex,
-      }}
-      onMouseDown={handleMouseDown}
-      onMouseMove={handleMouseMove}
-      onMouseUp={handleMouseUp}
-      onMouseLeave={handleMouseUp}
-    >
-      <img
-        src={src || "/placeholder.svg"}
-        alt={failed ? "Image unavailable — refresh to retry" : "Monthly collage"}
-        className="w-full h-full object-cover rounded-sm shadow-lg"
-        draggable={false}
-      />
-      <button
-        onClick={(e) => {
-          e.stopPropagation()
-          onRemove(image.id)
-        }}
-        className="absolute -top-2 -right-2 w-6 h-6 bg-vintage-berry text-white rounded-full opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center hover:bg-vintage-berry/80"
-      >
-        <X className="w-4 h-4" />
-      </button>
-    </div>
-  )
-}
