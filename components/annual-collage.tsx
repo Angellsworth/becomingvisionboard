@@ -7,6 +7,7 @@ import type React from "react"
 import { useState, useRef, useCallback } from "react"
 import { Upload, X } from "lucide-react"
 import { uploadVisionImage, useVisionImage, isLegacyImage, convertLegacyImage } from "@/lib/supabase/vision-images"
+import { LegacyRestore } from "./legacy-restore"
 import { downloadLegacyBackup } from "@/lib/legacy-backup"
 import { cn } from "@/lib/utils"
 
@@ -160,6 +161,7 @@ function AnnualBoard({ year }: { year: number }) {
         <div className="mb-4 text-center text-sm" role="status">{uploadStatus || status} {dirty && <button onClick={retry} className="underline">Retry save</button>}</div>
         <div className="text-center mb-4"><button className="text-sm underline" onClick={() => { try { const count = downloadLegacyBackup(); setUploadStatus(count ? "Backup downloaded. Keep it private." : "No older browser entries found.") } catch { setUploadStatus("Could not export browser backup.") } }}>Download older browser data backup</button></div>
         {images.some(isLegacyImage) && <div className="text-center mb-4"><button disabled={dirty || uploading.current} className="underline text-sm" onClick={convertOlderImages}>Move older images to private storage</button></div>}
+        <LegacyRestore />
         {/* Collage Canvas */}
         <div
           ref={canvasRef}
