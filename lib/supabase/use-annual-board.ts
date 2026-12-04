@@ -66,5 +66,5 @@ export function useAnnualBoard<T>(year: number) {
     window.addEventListener("beforeunload", warn)
     return () => window.removeEventListener("beforeunload", warn)
   }, [dirty])
-  return { board, status, dirty, change, retry: () => { if (current.current) save(current.current) } }
+  return { ownerId: owner.current, board, status, dirty, change, retry: () => { if (current.current) save(current.current) } }
 }
