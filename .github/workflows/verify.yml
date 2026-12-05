@@ -2,8 +2,9 @@ name: Verify Becoming
 on:
   pull_request:
     branches: [main]
-  push:
-    branches: [fix/dynamic-calendar]
+concurrency:
+  group: verify-${{ github.ref }}
+  cancel-in-progress: true
 permissions:
   contents: read
 jobs:
