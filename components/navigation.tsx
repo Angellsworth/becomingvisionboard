@@ -4,7 +4,7 @@ import { useCalendar } from "./calendar-provider"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { Home, Calendar, CalendarDays, LogOut } from "lucide-react"
+import { Home, Calendar, CalendarDays, Settings } from "lucide-react"
 import { useEffect, useState } from "react"
 import { createBrowserClient } from "@/lib/supabase/client"
 import type { User } from "@supabase/supabase-js"
@@ -31,10 +31,6 @@ export function Navigation() {
     return () => subscription.unsubscribe()
   }, [supabase])
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut()
-    window.location.href = "/"
-  }
 
   const isActive = (path: string) => {
     return pathname === path
@@ -93,13 +89,13 @@ export function Navigation() {
                   <span className="hidden sm:inline">Overview</span>
                 </Link>
 
-                <button
-                  onClick={handleLogout}
+                <Link
+                  href="/settings" aria-label="Account settings"
                   className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors text-ink hover:text-vintage-berry hover:bg-vintage-berry/10"
                 >
-                  <LogOut className="w-4 h-4" />
-                  <span className="hidden sm:inline">Logout</span>
-                </button>
+                  <Settings className="w-4 h-4" />
+                  <span className="hidden sm:inline">Account</span>
+                </Link>
               </>
             )}
 
