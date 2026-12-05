@@ -30,7 +30,7 @@ export async function updateSession(request: NextRequest) {
   } = await supabase.auth.getUser()
 
   // Redirect to login if accessing protected routes without authentication
-  const protectedPaths = ["/home", "/months", "/year-overview"]
+  const protectedPaths = ["/home", "/months", "/year-overview", "/settings"]
   const isProtectedPath = protectedPaths.some((path) => request.nextUrl.pathname.startsWith(path))
 
   if (isProtectedPath && !user && !request.nextUrl.pathname.startsWith("/auth")) {
@@ -40,7 +40,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   // Redirect to home if accessing auth pages while logged in
-  if (request.nextUrl.pathname.startsWith("/auth") && user) {
+  if (["/auth/login","/auth/sign-up"].includes(request.nextUrl.pathname) && user) {
     const url = request.nextUrl.clone()
     url.pathname = "/home"
     return NextResponse.redirect(url)
