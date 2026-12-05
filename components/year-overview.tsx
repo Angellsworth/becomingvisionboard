@@ -76,7 +76,7 @@ function YearContent({year}: {year:number}) {
           if(hasReflection) {
             try { const parsed=JSON.parse(reflection); if(parsed && typeof parsed==="object" && !Array.isArray(parsed)) hasReflection=Object.values(parsed).some(v=>typeof v==="string" && !!v.trim()) } catch {}
           }
-          return {...month, images:Array.isArray(board?.images)?board.images:[], direction:board?.direction??"", practicesCount:(practices.data??[]).filter(p=>p.month===index+1).length,hasReflection}
+          return {...month, images:Array.isArray(board?.images)?(board?.images ?? []):[], direction:board?.direction??"", practicesCount:(practices.data??[]).filter(p=>p.month===index+1).length,hasReflection}
         }))
         setStatus("")
       } catch { if(active) setStatus("Could not load your year. Please retry.") }
