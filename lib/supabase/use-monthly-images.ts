@@ -28,7 +28,7 @@ export function useMonthlyImages<T>(year: number, month: string) {
         if (error) throw error
         if (!active) return
         owner.current = user.id
-        current.current = Array.isArray(data?.images) ? data.images as T[] : []
+        current.current = Array.isArray(data?.images) ? (data?.images ?? []) as T[] : []
         confirmed.current = current.current
         setImages(current.current)
         setStatus("Ready")
