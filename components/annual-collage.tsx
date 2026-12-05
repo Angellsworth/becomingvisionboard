@@ -9,6 +9,7 @@ import { Upload } from "lucide-react"
 import { uploadVisionImage, isLegacyImage, convertLegacyImage } from "@/lib/supabase/vision-images"
 import { LegacyRestore } from "./legacy-restore"
 import { downloadLegacyBackup } from "@/lib/legacy-backup"
+import { useArrangementRecovery } from "@/lib/use-arrangement-recovery"
 import { DraggableVisionImage } from "./draggable-vision-image"
 import { cn } from "@/lib/utils"
 
@@ -39,6 +40,10 @@ function AnnualBoard({ year }: { year: number }) {
   const [selected,setSelected]=useState<string|null>(null)
   const images=draft??savedImages
   const editing=draft!==null
+  const recovery=useArrangementRecovery(ownerId? `becoming-draft:${ownerId}:${year}:annual`:null,board?.images??null,draft)
+  useEffect(()=>{
+    if(status==="Saved"&&!dirty&&!editing)recovery.clear()
+  },[status,dirty,editing])
   const setImages=(update:(prev:CollageImage[])=>CollageImage[])=>setDraft(prev=>prev===null?prev:update(prev))
   useEffect(()=>{
     if(!editing)return
@@ -163,9 +168,15 @@ function AnnualBoard({ year }: { year: number }) {
         <div className="text-center mb-4"><button className="text-sm underline" onClick={() => { try { const count = downloadLegacyBackup(); setUploadStatus(count ? "Backup downloaded. Keep it private." : "No older browser entries found.") } catch { setUploadStatus("Could not export browser backup.") } }}>Download older browser data backup</button></div>
         {!editing && images.some(isLegacyImage) && <div className="text-center mb-4"><button disabled={dirty || uploading.current} className="underline text-sm" onClick={convertOlderImages}>Move older images to private storage</button></div>}
         <LegacyRestore />
+      {recovery.warning && <p role="alert" className="text-center text-sm">{recovery.warning}</p>}
+      {!editing && !dirty && recovery.recovery && <div className="text-center text-sm my-4 space-y-2">
+        <p>{recovery.conflict?"Your saved board differs from this draft. Review carefully before saving.":"An unfinished arrangement was recovered from this device."}</p>
+        <button className="underline mr-4" onClick={()=>{setDraft(recovery.recovery!.draft);setSelected(null)}}>Review recovered draft</button>
+        <button className="underline" onClick={()=>{if(window.confirm("Discard the recovered draft?"))recovery.clear()}}>Discard draft</button>
+      </div>}
       <div className="flex flex-wrap justify-center gap-3 my-4 text-sm">
-        {!editing ? <button disabled={dirty||!!uploadStatus&&uploading.current} className="rounded-md bg-dusk-blue text-white px-4 py-2" onClick={()=>{if(!uploading.current){setDraft(savedImages.map(i=>({...i})));setSelected(null)}}}>Edit Vision Board</button> : <>
-          <button disabled={uploading.current} className="rounded-md border px-4 py-2" onClick={()=>{if(!uploading.current){setDraft(null);setSelected(null)}}}>Cancel</button>
+        {!editing ? <button disabled={dirty||!!recovery.recovery||uploading.current} className="rounded-md bg-dusk-blue text-white px-4 py-2" onClick={()=>{if(!uploading.current){setDraft(savedImages.map(i=>({...i})));setSelected(null)}}}>Edit Vision Board</button> : <>
+          <button disabled={uploading.current} className="rounded-md border px-4 py-2" onClick={()=>{if(!uploading.current){recovery.clear();setDraft(null);setSelected(null)}}}>Cancel</button>
           <button disabled={uploading.current} className="rounded-md bg-dusk-blue text-white px-4 py-2" onClick={()=>{if(draft&&!uploading.current){persistImages(()=>draft);setDraft(null);setSelected(null)}}}>Save arrangement</button>
           {selected&&<>
             <button onClick={()=>setImages(prev=>prev.map(i=>i.id===selected?{...i,zIndex:Math.max(0,...prev.map(p=>p.zIndex))+1}:i))}>Bring forward</button>
@@ -195,7 +206,7 @@ function AnnualBoard({ year }: { year: number }) {
                 <p className="text-sm">or click to upload</p>
               </div>
               <button
-                onClick={() => {if(!editing){setDraft(savedImages.map(i=>({...i})));setSelected(null)} else fileInputRef.current?.click()}}
+                onClick={() => {if(!editing){if(!recovery.recovery&&!dirty){setDraft(savedImages.map(i=>({...i})));setSelected(null)}} else fileInputRef.current?.click()}}
                 className="px-6 py-3 bg-dusk-blue text-white rounded-md hover:bg-pacific-blue transition-colors font-medium"
               >
                 Choose Images
