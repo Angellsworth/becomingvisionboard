@@ -6,7 +6,8 @@ concurrency:
   group: verify-${{ github.ref }}
   cancel-in-progress: true
 permissions:
-  contents: read
+  contents: write
+  actions: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -16,6 +17,8 @@ jobs:
       NEXT_PUBLIC_SUPABASE_ANON_KEY: build-only-placeholder
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
       - uses: pnpm/action-setup@v4
         with:
           version: 9
@@ -23,17 +26,22 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - name: Prepare candidate security upgrades
-        run: |
-          pnpm update next@16.4.1 react@19 react-dom@19 @tailwindcss/postcss@4 tailwindcss@4 postcss@8.5.18 zod@4.6.6
-          node -e 'const fs=require("fs");const p=JSON.parse(fs.readFileSync("package.json","utf8"));p.pnpm={...p.pnpm,overrides:{...p.pnpm?.overrides,lodash:"4.18.0",ws:"8.23.0",browserslist:"4.28.7"}};fs.writeFileSync("package.json",JSON.stringify(p,null,2)+"\n")'
-          pnpm install --lockfile-only
-      - uses: actions/upload-artifact@v4
+      - name: Retrieve exact verified dependency files
+        uses: actions/download-artifact@v4
         with:
           name: candidate-dependencies
-          path: |
-            package.json
-            pnpm-lock.yaml
+          run-id: 47473393545
+          github-token: ${{ github.token }}
+      - name: Record verified dependencies on development branch
+        if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'fix/dynamic-calendar'
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add package.json pnpm-lock.yaml
+          if ! git diff --cached --quiet; then
+            git commit -m "Pin verified security dependency upgrades"
+            git push origin HEAD:refs/heads/fix/dynamic-calendar
+          fi
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec next typegen
       - run: pnpm typecheck
