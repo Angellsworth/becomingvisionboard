@@ -14,6 +14,7 @@ export function useMonthlyText(year: number, month: string, field: "direction" |
   const [legacy, setLegacy] = useState<string | null>(null)
   const owner = useRef<string | null>(null)
   const current = useRef("")
+  const confirmed = useRef<string|null>(null)
   const revision = useRef(0)
   const mounted = useRef(false)
   useEffect(() => {
@@ -31,10 +32,24 @@ export function useMonthlyText(year: number, month: string, field: "direction" |
         if (!active) return
         owner.current = user.id
         const saved = (data as Record<string, unknown> | null)?.[field]
+        confirmed.current = typeof saved === "string" ? saved : null
         current.current = typeof saved === "string" ? saved : ""
         setValue(current.current)
         setReady(true)
         setStatus("Ready")
+        try {
+          const raw=localStorage.getItem("becoming-text:"+user.id+":"+year+":"+number+":"+field)
+          if(raw){
+            const draft=JSON.parse(raw)
+            if(typeof draft.next==="string" && draft.next!==current.current){
+              if(window.confirm("Recover your unsaved "+field+"? Review it before retrying.")){
+                current.current=draft.next
+                confirmed.current=draft.base
+                setValue(draft.next);setDirty(true);setStatus("Recovered draft. Retry save when ready.")
+              }
+            } else localStorage.removeItem("becoming-text:"+user.id+":"+year+":"+number+":"+field)
+          }
+        } catch {setStatus("Local draft recovery unavailable.")}
         try {
           const old = localStorage.getItem(`${field}-${year}-${month}`) ?? (year === 2026 ? localStorage.getItem(`${field}-${month}`) : null)
           if (saved == null && old) setLegacy(old)
@@ -51,14 +66,24 @@ export function useMonthlyText(year: number, month: string, field: "direction" |
     const version = ++revision.current
     setDirty(true)
     setStatus("Saving…")
+    try {localStorage.setItem("becoming-text:"+key,JSON.stringify({base:confirmed.current,next}))} catch {setStatus("Saving… local backup unavailable.")}
     const task = (pending.get(key) ?? Promise.resolve(true)).then(async () => {
       try {
         const client = createBrowserClient()
         const { data: { user } } = await client.auth.getUser()
         if (user?.id !== userId) throw new Error("Account changed")
         // Only update the requested field; never replace images or other text.
-        const { error } = await client.from("monthly_collages").upsert({ user_id: userId, year, month: number, [field]: next, updated_at: new Date().toISOString() }, { onConflict: "user_id,year,month", defaultToNull: false })
-        if (error) throw error
+        const {data:accepted,error}=await client.rpc("save_monthly_text_checked",{p_year:year,p_month:number,p_field:field,p_base:confirmed.current,p_next:next})
+        if(error)throw error
+        if(accepted!==true){
+          if(mounted.current&&revision.current===version)setStatus("Conflict: newer writing exists. Copy your draft before refreshing; it has not replaced saved writing.")
+          return false
+        }
+        confirmed.current=next
+        try {
+          if(revision.current===version)localStorage.removeItem("becoming-text:"+key)
+          else localStorage.setItem("becoming-text:"+key,JSON.stringify({base:next,next:current.current}))
+        } catch { /* Database save succeeded. */ }
         if (mounted.current && revision.current === version) { setDirty(false); setStatus("Saved") }
         return true
       } catch {
@@ -76,6 +101,12 @@ export function useMonthlyText(year: number, month: string, field: "direction" |
     setLegacy(null)
     save(next)
   }, [save])
+  useEffect(()=>{
+    if(!dirty||!status.startsWith("Not saved"))return
+    const reconnect=()=>save(current.current)
+    window.addEventListener("online",reconnect)
+    return ()=>window.removeEventListener("online",reconnect)
+  },[dirty,status,save])
   useEffect(() => {
     if (!dirty) return
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = "" }
