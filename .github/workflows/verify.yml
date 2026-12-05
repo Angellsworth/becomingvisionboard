@@ -6,8 +6,7 @@ concurrency:
   group: verify-${{ github.ref }}
   cancel-in-progress: true
 permissions:
-  contents: write
-  actions: read
+  contents: read
 jobs:
   verify:
     runs-on: ubuntu-latest
@@ -18,7 +17,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: ${{ github.event.pull_request.head.sha }}
+          persist-credentials: false
       - uses: pnpm/action-setup@v4
         with:
           version: 9
@@ -26,22 +25,6 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
-      - name: Retrieve exact verified dependency files
-        uses: actions/download-artifact@v4
-        with:
-          name: candidate-dependencies
-          run-id: 47473393545
-          github-token: ${{ github.token }}
-      - name: Record verified dependencies on development branch
-        if: github.event.pull_request.head.repo.full_name == github.repository && github.head_ref == 'fix/dynamic-calendar'
-        run: |
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add package.json pnpm-lock.yaml
-          if ! git diff --cached --quiet; then
-            git commit -m "Pin verified security dependency upgrades"
-            git push origin HEAD:refs/heads/fix/dynamic-calendar
-          fi
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec next typegen
       - run: pnpm typecheck
