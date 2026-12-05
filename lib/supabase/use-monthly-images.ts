@@ -13,6 +13,7 @@ export function useMonthlyImages<T>(year: number, month: string) {
   const [legacy, setLegacy] = useState<T[] | null>(null)
   const owner = useRef<string | null>(null)
   const current = useRef<T[] | null>(null)
+  const confirmed = useRef<T[] | null>(null)
   const revision = useRef(0)
   useEffect(() => {
     let active = true
@@ -28,6 +29,7 @@ export function useMonthlyImages<T>(year: number, month: string) {
         if (!active) return
         owner.current = user.id
         current.current = Array.isArray(data?.images) ? data.images as T[] : []
+        confirmed.current = current.current
         setImages(current.current)
         setStatus("Ready")
         try {
@@ -52,8 +54,14 @@ export function useMonthlyImages<T>(year: number, month: string) {
         const client = createBrowserClient()
         const { data: { user } } = await client.auth.getUser()
         if (user?.id !== userId) throw new Error("Account changed")
-        const { error } = await client.from("monthly_collages").upsert({ user_id: userId, year, month: number, images: value, updated_at: new Date().toISOString() }, { onConflict: "user_id,year,month", defaultToNull: false })
-        if (error) throw error
+        if(confirmed.current===null) throw Error("Missing saved baseline")
+        const {data:accepted,error}=await client.rpc("save_monthly_images_checked",{p_year:year,p_month:number,p_base:confirmed.current,p_next:value})
+        if(error)throw error
+        if(accepted!==true){
+          if(revision.current===version)setStatus("Conflict: a newer saved board exists. Your changes are not saved. Refresh and review your recovered draft.")
+          return
+        }
+        confirmed.current=value
         if (revision.current === version) { setDirty(false); setStatus("Saved") }
       } catch { if (revision.current === version) setStatus("Not saved. Retry before leaving.") }
     })
@@ -67,6 +75,12 @@ export function useMonthlyImages<T>(year: number, month: string) {
     setImages(value)
     save(value)
   }, [save])
+  useEffect(()=>{
+    if(!dirty || !status.startsWith("Not saved"))return
+    const reconnect=()=>{if(current.current)save(current.current)}
+    window.addEventListener("online",reconnect)
+    return ()=>window.removeEventListener("online",reconnect)
+  },[dirty,status,save])
   useEffect(() => {
     if (!dirty) return
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = "" }
