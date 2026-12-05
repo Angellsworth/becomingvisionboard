@@ -50,7 +50,7 @@ export function MonthlyReflection({ month, year }: MonthlyReflectionProps) {
       </button>
 
       {isOpen && (
-        <div id="monthly-reflection-panel" className="mt-4 bg-card/50 backdrop-blur-sm rounded-lg p-8 border border-bronze-brown/10 space-y-6">
+        <div id="monthly-reflection-panel" className="mt-4 bg-card/50 backdrop-blur-sm rounded-lg p-4 sm:p-8 border border-bronze-brown/10 space-y-6">
           <p role="status" className="text-sm">{status} {dirty && <button type="button" onClick={retry} className="underline">Retry save</button>}</p>
           {legacy && <div className="text-sm"><p>Older reflections were found on this browser. Import only if they belong to you.</p><button type="button" onClick={importLegacy} className="underline mr-4">Import my reflections</button><button type="button" onClick={dismissLegacy} className="underline">Not now</button></div>}
           <fieldset disabled={!ready} className="space-y-6">
@@ -61,7 +61,7 @@ export function MonthlyReflection({ month, year }: MonthlyReflectionProps) {
               value={reflections.helped}
               onChange={(e) => setReflections({ ...reflections, helped: e.target.value })}
               placeholder="The practices, patterns, or support that made a difference..."
-              className="w-full px-4 py-3 bg-paper border border-bronze-brown/20 rounded-md focus:outline-none focus:ring-2 focus:ring-branded-melon/50 text-ink leading-relaxed resize-none"
+              className="w-full px-4 py-3 bg-paper border border-bronze-brown/20 rounded-md focus:outline-none focus:ring-2 focus:ring-branded-melon/50 text-ink text-base leading-relaxed resize-y"
               rows={3}
             />
           </div>
@@ -73,7 +73,7 @@ export function MonthlyReflection({ month, year }: MonthlyReflectionProps) {
               value={reflections.resisted}
               onChange={(e) => setReflections({ ...reflections, resisted: e.target.value })}
               placeholder="The challenges, obstacles, or patterns that came up..."
-              className="w-full px-4 py-3 bg-paper border border-bronze-brown/20 rounded-md focus:outline-none focus:ring-2 focus:ring-branded-melon/50 text-ink leading-relaxed resize-none"
+              className="w-full px-4 py-3 bg-paper border border-bronze-brown/20 rounded-md focus:outline-none focus:ring-2 focus:ring-branded-melon/50 text-ink text-base leading-relaxed resize-y"
               rows={3}
             />
           </div>
@@ -85,7 +85,7 @@ export function MonthlyReflection({ month, year }: MonthlyReflectionProps) {
               value={reflections.adjust}
               onChange={(e) => setReflections({ ...reflections, adjust: e.target.value })}
               placeholder="Changes, experiments, or shifts to try..."
-              className="w-full px-4 py-3 bg-paper border border-bronze-brown/20 rounded-md focus:outline-none focus:ring-2 focus:ring-branded-melon/50 text-ink leading-relaxed resize-none"
+              className="w-full px-4 py-3 bg-paper border border-bronze-brown/20 rounded-md focus:outline-none focus:ring-2 focus:ring-branded-melon/50 text-ink text-base leading-relaxed resize-y"
               rows={3}
             />
           </div>
