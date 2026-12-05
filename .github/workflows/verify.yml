@@ -23,6 +23,16 @@ jobs:
         with:
           node-version: 22
           cache: pnpm
+      - name: Prepare candidate security upgrades
+        run: |
+          pnpm update next@16.4.1 react@19 react-dom@19 @tailwindcss/postcss@4 tailwindcss@4 postcss@8.5.18 zod@4.6.6
+          pnpm install --lockfile-only
+      - uses: actions/upload-artifact@v4
+        with:
+          name: candidate-dependencies
+          path: |
+            package.json
+            pnpm-lock.yaml
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec next typegen
       - run: pnpm typecheck
