@@ -37,7 +37,7 @@ export function Navigation() {
   }
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-50 bg-paper/80 backdrop-blur-md border-b border-silver/30">
+    <nav className="fixed top-0 left-0 right-0 z-50 bg-paper/95 border-b border-silver/30">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           <Link href={user ? "/home" : "/"} className="flex items-center gap-3">
@@ -119,7 +119,7 @@ export function Navigation() {
           </div>
         </div>
       </div>
-      {user && <div className="fixed bottom-0 left-0 right-0 sm:hidden bg-paper border-t border-silver/40 pb-[env(safe-area-inset-bottom)] grid grid-cols-4 shadow-sm">
+      {user && <div className="fixed top-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] bottom-0 left-0 right-0 sm:hidden bg-paper border-t border-silver/40 pb-[env(safe-area-inset-bottom)] grid grid-cols-4 shadow-sm">
         {[{href:"/home",label:"Annual",Icon:Home},{href:"/months",label:"Months",Icon:Calendar},{href:"/year-overview",label:"Overview",Icon:CalendarDays},{href:"/settings",label:"Account",Icon:Settings}].map(({href,label,Icon})=>{
           const active=href==="/months"?pathname.startsWith("/month"):pathname===href
           return <Link key={href} href={href} aria-current={active?"page":undefined} className={cn("min-h-14 flex flex-col items-center justify-center gap-1 text-xs",active?"text-dusk-blue bg-grape-soda/15":"text-ink")}><Icon className="w-5 h-5" aria-hidden="true"/>{label}</Link>
