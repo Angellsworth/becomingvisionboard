@@ -15,7 +15,7 @@ export function BecomingDirection({ month, year }: BecomingDirectionProps) {
 
   return (
     <div className="max-w-3xl mx-auto">
-      <div className="bg-card/50 backdrop-blur-sm rounded-lg p-8 border border-grape-soda/20">
+      <div className="bg-card/50 backdrop-blur-sm rounded-lg p-4 sm:p-8 border border-grape-soda/20">
         <div className="flex items-center gap-3 mb-6">
           <Sparkles className="w-6 h-6 text-pacific-blue" />
           <h2 className="font-serif text-2xl font-light text-ink">Becoming Direction</h2>
@@ -33,7 +33,7 @@ export function BecomingDirection({ month, year }: BecomingDirectionProps) {
               onChange={(e) => setDirection(e.target.value)}
               onBlur={() => setIsEditing(false)}
               placeholder="someone who..."
-              className="w-full px-4 py-3 bg-paper border border-silver/30 rounded-md focus:outline-none focus:ring-2 focus:ring-dusk-blue/50 text-ink leading-relaxed resize-none"
+              className="w-full px-4 py-3 bg-paper border border-silver/30 rounded-md focus:outline-none focus:ring-2 focus:ring-dusk-blue/50 text-ink text-base leading-relaxed resize-y"
               rows={3}
               autoFocus
             />
@@ -47,7 +47,7 @@ export function BecomingDirection({ month, year }: BecomingDirectionProps) {
               {direction ? (
                 <p className="text-ink">{direction}</p>
               ) : (
-                <p className="text-grape-soda/60 italic">Click to write your becoming direction...</p>
+                <p className="text-grape-soda/60 italic">Tap to write your becoming direction...</p>
               )}
             </button>
           )}
