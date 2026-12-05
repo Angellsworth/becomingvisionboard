@@ -140,8 +140,8 @@ function AnnualBoard({ year }: { year: number }) {
     <div className="min-h-screen bg-gradient-to-b from-paper via-grape-soda/10 to-pacific-blue/15">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
         {/* Header */}
-        <div className="text-center mb-12 space-y-4">
-          <h1 className="font-serif text-6xl sm:text-7xl md:text-8xl font-light tracking-wide text-ink">
+        <div className="text-center mb-6 sm:mb-12 space-y-4">
+          <h1 className="font-serif text-4xl sm:text-7xl md:text-8xl font-light tracking-wide text-ink">
             BECOMING {year}
           </h1>
           {editingTheme ? (
@@ -151,7 +151,7 @@ function AnnualBoard({ year }: { year: number }) {
               onChange={(e) => setAnnualTheme(e.target.value)}
               onBlur={() => setEditingTheme(false)}
               onKeyDown={(e) => e.key === "Enter" && setEditingTheme(false)}
-              className="text-center font-serif text-2xl sm:text-3xl font-light text-dusk-blue bg-transparent border-b-2 border-silver focus:border-pacific-blue outline-none px-4 py-2 max-w-md mx-auto"
+              className="w-full text-center font-serif text-2xl sm:text-3xl font-light text-dusk-blue bg-transparent border-b-2 border-silver focus:border-pacific-blue outline-none px-4 py-3 min-h-11 max-w-md mx-auto"
               autoFocus
             />
           ) : (
@@ -179,9 +179,9 @@ function AnnualBoard({ year }: { year: number }) {
           <button disabled={uploading.current} className="rounded-md border px-4 py-2" onClick={()=>{if(!uploading.current){recovery.clear();setDraft(null);setSelected(null)}}}>Cancel</button>
           <button disabled={uploading.current} className="rounded-md bg-dusk-blue text-white px-4 py-2" onClick={()=>{if(draft&&!uploading.current){persistImages(()=>draft);setDraft(null);setSelected(null)}}}>Save arrangement</button>
           {selected&&<>
-            <button onClick={()=>setImages(prev=>prev.map(i=>i.id===selected?{...i,zIndex:Math.max(0,...prev.map(p=>p.zIndex))+1}:i))}>Bring forward</button>
-            <button onClick={()=>setImages(prev=>prev.map(i=>i.id===selected?{...i,zIndex:Math.min(0,...prev.map(p=>p.zIndex))-1}:i))}>Send backward</button>
-            <button onClick={()=>{setImages(prev=>prev.filter(i=>i.id!==selected));setSelected(null)}}>Remove photo</button>
+            <button className="min-h-11 px-2" onClick={()=>setImages(prev=>prev.map(i=>i.id===selected?{...i,zIndex:Math.max(0,...prev.map(p=>p.zIndex))+1}:i))}>Bring forward</button>
+            <button className="min-h-11 px-2" onClick={()=>setImages(prev=>prev.map(i=>i.id===selected?{...i,zIndex:Math.min(0,...prev.map(p=>p.zIndex))-1}:i))}>Send backward</button>
+            <button className="min-h-11 px-2" onClick={()=>{setImages(prev=>prev.filter(i=>i.id!==selected));setSelected(null)}}>Remove photo</button>
           </>}
         </>}
       </div>
@@ -199,11 +199,11 @@ function AnnualBoard({ year }: { year: number }) {
           )}
         >
           {images.length === 0 && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-6 text-dusk-blue/70">
-              <Upload className="w-16 h-16" />
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 sm:gap-6 text-dusk-blue/70">
+              <Upload className="w-8 h-8 sm:w-12 sm:h-12" />
               <div className="text-center space-y-2">
-                <p className="font-serif text-2xl">Drag images here</p>
-                <p className="text-sm">or click to upload</p>
+                <p className="font-serif text-2xl">Add your inspiration</p>
+                <p className="text-sm">Choose photos from your device</p>
               </div>
               <button
                 onClick={() => {if(!editing){if(!recovery.recovery&&!dirty){setDraft(savedImages.map(i=>({...i})));setSelected(null)}} else fileInputRef.current?.click()}}
