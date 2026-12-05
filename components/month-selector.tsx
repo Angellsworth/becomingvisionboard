@@ -1,5 +1,6 @@
 "use client"
 
+import { useCalendar } from "./calendar-provider"
 import Link from "next/link"
 import { Calendar } from "lucide-react"
 
@@ -19,11 +20,12 @@ const MONTHS = [
 ]
 
 export function MonthSelector() {
+  const { year, today } = useCalendar()
   return (
     <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
       <div className="text-center mb-12">
         <h1 className="font-serif text-5xl sm:text-6xl font-light text-ink mb-4">Monthly Becoming</h1>
-        <p className="text-bronze-brown text-lg">Choose a month to begin</p>
+        <p className="text-bronze-brown text-lg">Choose a month in {year}</p>
       </div>
 
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
@@ -36,6 +38,7 @@ export function MonthSelector() {
             <div className="flex flex-col items-center gap-3">
               <Calendar className="w-8 h-8 text-bronze-brown group-hover:text-branded-melon transition-colors" />
               <span className="font-serif text-xl text-ink">{month.name}</span>
+              {year === today.getFullYear() && month.slug === MONTHS[today.getMonth()].slug && <span className="text-xs text-pacific-blue">Current month</span>}
             </div>
           </Link>
         ))}

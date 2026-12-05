@@ -136,3 +136,9 @@
     @apply bg-background text-foreground leading-relaxed;
   }
 }
+
+/* Keep page content above mobile navigation and iOS home indicator. */
+@media (max-width: 639px) {
+ body:has(nav) { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+ input, textarea, select { font-size: 16px; }
+}

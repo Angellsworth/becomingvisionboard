@@ -45,7 +45,7 @@ export default function LoginPage() {
         <Card className="border-silver/20">
           <CardHeader>
             <CardTitle className="text-2xl text-primary">Welcome Back</CardTitle>
-            <CardDescription className="text-muted">Sign in to continue your Becoming 2026 journey</CardDescription>
+            <CardDescription className="text-muted">Sign in to continue your Becoming journey</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleLogin}>
@@ -54,6 +54,7 @@ export default function LoginPage() {
                   <Label htmlFor="email">Email</Label>
                   <Input
                     id="email"
+                    autoComplete="email"
                     type="email"
                     placeholder="you@example.com"
                     required
@@ -66,6 +67,7 @@ export default function LoginPage() {
                   <Label htmlFor="password">Password</Label>
                   <Input
                     id="password"
+                    autoComplete="current-password"
                     type="password"
                     required
                     value={password}
@@ -73,6 +75,7 @@ export default function LoginPage() {
                     className="border-silver/30 focus:border-pacific"
                   />
                 </div>
+                <Link href="/auth/forgot-password" className="text-sm underline text-dusk-blue">Forgot your password?</Link>
                 {error && <p className="text-sm text-berry">{error}</p>}
                 <Button type="submit" className="w-full bg-pacific hover:bg-pacific/90" disabled={isLoading}>
                   {isLoading ? "Signing in..." : "Sign In"}
