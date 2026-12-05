@@ -10,6 +10,7 @@ export function useAnnualBoard<T>(year: number) {
   const [dirty, setDirty] = useState(false)
   const owner = useRef<string | null>(null)
   const current = useRef<Board<T> | null>(null)
+  const confirmed = useRef<Board<T> | null>(null)
   const revision = useRef(0)
   const queue = useRef<Promise<void>>(Promise.resolve())
   useEffect(() => {
@@ -25,6 +26,7 @@ export function useAnnualBoard<T>(year: number) {
         owner.current = user.id
         const value = { theme: data?.theme ?? "Transformation", images: (data?.images ?? []) as T[] }
         current.current = value
+        confirmed.current = value
         setBoard(value)
         setStatus("Ready")
       } catch {
@@ -45,8 +47,14 @@ export function useAnnualBoard<T>(year: number) {
         const client = createBrowserClient()
         const { data: { user } } = await client.auth.getUser()
         if (user?.id !== userId) throw new Error("Account changed")
-        const { error } = await client.from("annual_collages").upsert({ user_id: userId, year, theme: value.theme, images: value.images, updated_at: new Date().toISOString() }, { onConflict: "user_id,year" })
-        if (error) throw error
+        if(confirmed.current===null) throw Error("Missing saved baseline")
+        const {data:accepted,error}=await client.rpc("save_annual_board_checked",{p_year:year,p_base:confirmed.current,p_next:value})
+        if(error)throw error
+        if(accepted!==true){
+          if(revision.current===version)setStatus("Conflict: a newer saved board exists. Your changes are not saved. Refresh and review your recovered draft.")
+          return
+        }
+        confirmed.current=value
         if (revision.current === version) { setDirty(false); setStatus("Saved") }
       } catch {
         if (revision.current === version) setStatus("Not saved. Retry before leaving.")
@@ -60,6 +68,12 @@ export function useAnnualBoard<T>(year: number) {
     setBoard(value)
     save(value)
   }, [save])
+  useEffect(()=>{
+    if(!dirty || !status.startsWith("Not saved"))return
+    const reconnect=()=>{if(current.current)save(current.current)}
+    window.addEventListener("online",reconnect)
+    return ()=>window.removeEventListener("online",reconnect)
+  },[dirty,status,save])
   useEffect(() => {
     if (!dirty) return
     const warn = (event: BeforeUnloadEvent) => { event.preventDefault(); event.returnValue = "" }
