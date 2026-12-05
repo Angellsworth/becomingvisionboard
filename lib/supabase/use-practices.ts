@@ -20,7 +20,7 @@ export function usePractices(year: number, month: string) {
   const retryAction = useRef<(() => Promise<void>) | null>(null)
   async function load(userId: string) {
     const client = createBrowserClient()
-    const { data, error } = await client.from("practices").select("id,name,is_paused,practice_completions(completed_date)").eq("user_id",userId).eq("year",year).eq("month",number).order("created_at")
+    const { data, error } = await client.from("practices").select("id,name,is_paused,practice_completions!practice_completions_practice_id_fkey(completed_date)").eq("user_id",userId).eq("year",year).eq("month",number).order("created_at")
     if (error) throw error
     if (active.current) setPractices((data ?? []).map(p => ({ id:p.id, text:p.name, isPaused:!!p.is_paused, completedDays:(p.practice_completions ?? []).map((c:{completed_date:string})=>c.completed_date) })))
   }
