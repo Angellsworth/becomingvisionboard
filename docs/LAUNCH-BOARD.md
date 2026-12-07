@@ -63,3 +63,7 @@ Landing preview route /landing-preview committed in 773d583742374f23d450bd62c4a1
 
 ## Approved Studio checkpoint — December 6
 User enthusiastically approved the direct photo editing experience: “it is perfection! save this!! push it up! make it so! I love it!” Preserve the approved interface and gestures. Checkpoint code commit `6656e49e7ce5bc0326d1d33fe39ea995a2c7a5c6` includes contextual controls, fit-to-photo dimensions, eight handles, crop mode and undo/redo. Approval is not a substitute for persistence, mobile or security tests. Further gestures must be additive and preserve existing behavior. No production merge yet.
+
+## Approved annual shell and chapter rollout
+- User viewed and approved annual studio appearance after 4769dfe1734ebdf36e90f0b17cb5b85ee390a9a3. Preserve this checkpoint.
+- Monthly shell b2d97b690b75320271bc25ed30376c90788f140e, chapter identity data dfdd26691c563690e0108285806404e9e7123dbd, chapter header/navigation 07496bd426c7ebe98ca189858707f04dc26f79fa, redesigned selector implemented. Individual artwork not yet installed; approved landing image reused temporarily. User requests imagined Germany, Croatia, Italy, Hawaii, Bali, Thailand, France, Spain and Mediterranean influences, with learning, growth and imagination; no literal landmarks or geometric placeholders. Runtime, touch and persistence checks pending. No production merge.
