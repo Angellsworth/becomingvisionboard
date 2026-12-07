@@ -51,7 +51,7 @@ export function MonthlyReflection({ month, year }: MonthlyReflectionProps) {
 
       {isOpen && (
         <div id="monthly-reflection-panel" className="mt-4 bg-card/50 backdrop-blur-sm rounded-lg p-4 sm:p-8 border border-bronze-brown/10 space-y-6">
-          <p role="status" className="text-sm">{status} {dirty && <button type="button" onClick={retry} className="underline">Retry save</button>}</p>
+          <p role="status" className="text-sm">{status} {dirty && (status.startsWith("Not saved") || status.startsWith("Recovered draft")) && <button type="button" onClick={retry} className="underline">Retry save</button>}</p>
           {legacy && <div className="text-sm"><p>Older reflections were found on this browser. Import only if they belong to you.</p><button type="button" onClick={importLegacy} className="underline mr-4">Import my reflections</button><button type="button" onClick={dismissLegacy} className="underline">Not now</button></div>}
           <fieldset disabled={!ready} className="space-y-6">
           <div>
