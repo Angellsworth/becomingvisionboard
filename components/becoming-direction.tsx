@@ -24,7 +24,7 @@ export function BecomingDirection({ month, year }: BecomingDirectionProps) {
         <div className="space-y-2">
           <label htmlFor="becoming-direction" className="block font-serif text-lg text-dusk-blue">This month I am becoming...</label>
 
-          <p role="status" className="text-sm">{status} {dirty && <button type="button" onClick={retry} className="underline">Retry save</button>}</p>
+          <p role="status" className="text-sm">{status} {dirty && (status.startsWith("Not saved") || status.startsWith("Recovered draft")) && <button type="button" onClick={retry} className="underline">Retry save</button>}</p>
           {legacy && <div className="text-sm"><p>Older intentions were found on this browser. Import only if they belong to you.</p><button type="button" className="underline mr-4" onClick={importLegacy}>Import my intention</button><button type="button" className="underline" onClick={dismissLegacy}>Not now</button></div>}
           {!ready ? null : isEditing ? (
             <textarea
