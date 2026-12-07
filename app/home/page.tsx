@@ -1,4 +1,5 @@
 "use client"
+import { ConnectedIntentions, localDate, weekStart } from "@/components/connected-intentions"
 import { BirthStory } from "@/components/birth-story"
 
 import Link from "next/link"
@@ -64,8 +65,10 @@ export default function HomePage() {
     <p className="uppercase tracking-[.22em] text-xs mb-4">A little wonder · today's invitation</p>
     <p className="becoming-display italic text-4xl md:text-6xl max-w-3xl mx-auto">{prompt}</p>
    </aside>
+   <section className="max-w-7xl mx-auto px-4 sm:px-8 py-8 grid md:grid-cols-2 gap-5"><ConnectedIntentions key={"day-"+localDate(today)} period="day" start={localDate(today)}/><ConnectedIntentions key={"week-"+weekStart(today)} period="week" start={weekStart(today)}/></section>
    <section id="my-year" className="scroll-mt-20">
     <AnnualCollage />
+    <div className="max-w-7xl mx-auto px-4 sm:px-8 pb-8"><ConnectedIntentions key={"year-"+year} period="year" start={year+"-01-01"}/></div>
    </section>
    <StudioFooter />
   </main>
