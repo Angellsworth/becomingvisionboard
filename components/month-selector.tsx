@@ -2,47 +2,37 @@
 
 import { useCalendar } from "./calendar-provider"
 import Link from "next/link"
-import { Calendar } from "lucide-react"
-
-const MONTHS = [
-  { name: "January", slug: "january", color: "lyons-blue" },
-  { name: "February", slug: "february", color: "damson" },
-  { name: "March", slug: "march", color: "primrose-pink" },
-  { name: "April", slug: "april", color: "lemon-grass" },
-  { name: "May", slug: "may", color: "branded-melon" },
-  { name: "June", slug: "june", color: "winterberry" },
-  { name: "July", slug: "july", color: "poppy-red" },
-  { name: "August", slug: "august", color: "chili-oil" },
-  { name: "September", slug: "september", color: "bronze-brown" },
-  { name: "October", slug: "october", color: "hot-chocolate" },
-  { name: "November", slug: "november", color: "damson" },
-  { name: "December", slug: "december", color: "lyons-blue" },
-]
+import { ArrowUpRight } from "lucide-react"
+import { chapters } from "@/lib/becoming-chapters"
+import { StudioFooter } from "./studio-footer"
 
 export function MonthSelector() {
   const { year, today } = useCalendar()
   return (
-    <div className="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
-      <div className="text-center mb-12">
-        <h1 className="font-serif text-5xl sm:text-6xl font-light text-ink mb-4">Monthly Becoming</h1>
-        <p className="text-bronze-brown text-lg">Choose a month in {year}</p>
-      </div>
-
-      <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
-        {MONTHS.map((month) => (
-          <Link
-            key={month.slug}
-            href={`/months/${month.slug}`}
-            className="group relative p-6 rounded-lg bg-card border border-bronze-brown/10 hover:border-branded-melon/30 transition-all hover:shadow-lg"
-          >
-            <div className="flex flex-col items-center gap-3">
-              <Calendar className="w-8 h-8 text-bronze-brown group-hover:text-branded-melon transition-colors" />
-              <span className="font-serif text-xl text-ink">{month.name}</span>
-              {year === today.getFullYear() && month.slug === MONTHS[today.getMonth()].slug && <span className="text-xs text-pacific-blue">Current month</span>}
+    <div className="becoming-surface bg-[#F7EBD8] min-h-screen pb-20 md:pb-0">
+      <header className="bg-[#103B80] text-[#F7EBD8] grid md:grid-cols-2 overflow-hidden">
+        <div className="p-7 md:p-14 flex flex-col justify-center gap-4">
+          <p className="text-[#FFBF00] uppercase tracking-[.2em] text-xs font-semibold">Twelve chapters · {year}</p>
+          <h1 className="becoming-display italic text-5xl md:text-7xl">A year of possibilities.</h1>
+          <p className="font-serif text-xl md:text-2xl">Twelve little doorways into the life you're making. Open any one.</p>
+        </div>
+        <img src="/becoming-hero.webp" alt="" className="w-full h-52 md:h-full md:max-h-96 object-cover"/>
+      </header>
+      <div className="max-w-7xl mx-auto px-4 sm:px-8 py-8 grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-3 sm:gap-5">
+        {chapters.map((chapter,index)=>{
+          const current=year===today.getFullYear()&&index===today.getMonth()
+          return <Link key={chapter.slug} href={"/months/"+chapter.slug} aria-current={current?"date":undefined} className="group flex flex-col overflow-hidden rounded-t-[5rem] rounded-b-xl focus-visible:outline focus-visible:outline-4 focus-visible:outline-offset-4 shadow-sm hover:shadow-md transition-shadow" style={{background:chapter.color,color:chapter.ink}}>
+            <img src={chapter.image} alt="" className="w-full aspect-[4/3] object-cover" style={{objectPosition:chapter.position}} loading="lazy"/>
+            <div className="p-3 sm:p-5 flex flex-col flex-1 gap-2">
+              <p className="text-xs font-semibold uppercase tracking-wider">{chapter.name}</p>
+              <h2 className="becoming-display text-2xl sm:text-3xl">{chapter.title}</h2>
+              {current&&<span className="text-xs underline">Current chapter</span>}
+              <ArrowUpRight aria-hidden="true" className="mt-auto self-end" size={20}/>
             </div>
           </Link>
-        ))}
+        })}
       </div>
+      <StudioFooter />
     </div>
   )
 }
