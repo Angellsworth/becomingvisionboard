@@ -1,6 +1,7 @@
 "use client"
 import Link from "next/link"
 import { chapters } from "@/lib/becoming-chapters"
+import { LunarRhythm } from "./lunar-rhythm"
 import { StudioFooter } from "./studio-footer"
 import { useCalendar } from "./calendar-provider"
 import { MonthlyCollage } from "./monthly-collage"
@@ -50,6 +51,8 @@ export function MonthlyView({ month }: MonthlyViewProps) {
         <section className="mb-8">
           <BecomingPractices key={`${year}-${month}`} month={month} year={year} />
         </section>
+
+        <section className="mb-8"><LunarRhythm key={year+"-"+month} year={year} month={index}/></section>
 
         {/* Reflection */}
         <section className="mb-8">
