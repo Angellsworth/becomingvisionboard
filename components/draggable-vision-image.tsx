@@ -1,5 +1,5 @@
 "use client"
-import { useRef, useState } from "react"
+import { useRef, useState, useEffect } from "react"
 import type { PointerEvent, KeyboardEvent } from "react"
 import { RotateCw } from "lucide-react"
 import { useVisionImage } from "@/lib/supabase/vision-images"
@@ -24,6 +24,7 @@ export function DraggableVisionImage({image,editing,selected,onSelect,onChange}:
    onChange({fit:"contain",zoom:1,focusX:50,focusY:50,width:fittedWidth,height:fittedHeight,...clampPosition({...image,width:fittedWidth,height:fittedHeight},image.x+(image.width-fittedWidth)/2,image.y+(image.height-fittedHeight)/2)})
  }
  const [crop,setCrop]=useState(false)
+ useEffect(()=>{if(!selected||!editing)setCrop(false)},[selected,editing])
  const [preview,setPreview]=useState<Partial<VisionImage>|null>(null)
  const drag=useRef<{id:number;mode:string;px:number;py:number;cx:number;cy:number;w:number;h:number;initial:VisionImage}|null>(null)
  function start(e:PointerEvent<HTMLDivElement>) {
@@ -47,10 +48,18 @@ export function DraggableVisionImage({image,editing,selected,onSelect,onChange}:
      const a=Math.atan2(e.clientY-d.cy,e.clientX-d.cx)-Math.atan2(d.py-d.cy,d.px-d.cx)
      return {rotation:((i.rotation+a*180/Math.PI+540)%360)-180}
    }
-   if(d.mode==="resize"){
+   if(d.mode.startsWith("resize")){
      const a=i.rotation*Math.PI/180
      const localX=dx*Math.cos(a)+dy*Math.sin(a),localY=-dx*Math.sin(a)+dy*Math.cos(a)
-     const scale=Math.max(0.25,Math.min(100/i.width,100/i.height,1+(localX*i.width*d.w/100+localY*i.height*d.h/100)/((i.width*d.w/100)**2+(i.height*d.h/100)**2)))
+     const side=d.mode.split(":")[1]??"se"
+     const sx=side.includes("w")?-1:1,sy=side.includes("n")?-1:1
+     if(side.length===1){
+       const horizontal=side==="e"||side==="w"
+       const width=horizontal?Math.max(2,Math.min(100,i.width+sx*localX*200/d.w)):i.width
+       const height=horizontal?i.height:Math.max(2,Math.min(100,i.height+sy*localY*200/d.h))
+       return {width,height,fit:"cover" as const,...clampPosition({...i,width,height},i.x+(i.width-width)/2,i.y+(i.height-height)/2)}
+     }
+     const scale=Math.max(0.25,Math.min(100/i.width,100/i.height,1+2*(sx*localX*i.width*d.w/100+sy*localY*i.height*d.h/100)/((i.width*d.w/100)**2+(i.height*d.h/100)**2)))
      const width=i.width*scale,height=i.height*scale
      return {width,height,...clampPosition({...i,width,height},i.x+(i.width-width)/2,i.y+(i.height-height)/2)}
    }
@@ -71,24 +80,9 @@ export function DraggableVisionImage({image,editing,selected,onSelect,onChange}:
    e.preventDefault();onSelect();onChange(clampPosition(image,image.x+o[0],image.y+o[1]))
  }
  const p={...image,...preview}
- return <div ref={frameRef} tabIndex={editing?0:undefined} onFocus={editing?onSelect:undefined} aria-label={editing?"Photo. Arrow keys move it.":undefined} className={"absolute select-none "+(editing?"touch-none cursor-move":"")} style={{left:p.x+"%",top:p.y+"%",width:p.width+"%",height:p.height+"%",transform:"rotate("+p.rotation+"deg)",zIndex:editing&&selected?100000:p.zIndex}} onDoubleClick={()=>{if(editing&&selected)setCrop(true)}} onPointerDown={start} onPointerMove={e=>{const next=calculate(e);if(next)setPreview(next)}} onPointerUp={e=>finish(e,true)} onPointerCancel={e=>finish(e,false)} onLostPointerCapture={e=>finish(e,false)} onKeyDown={keyboard}>
+ return <div ref={frameRef} tabIndex={editing?0:undefined} onFocus={editing?onSelect:undefined} aria-label={editing?"Photo. Arrow keys move it.":undefined} className={"absolute select-none "+(editing?(crop&&selected?"touch-none cursor-grab":"touch-none cursor-move"):"")} style={{left:p.x+"%",top:p.y+"%",width:p.width+"%",height:p.height+"%",transform:"rotate("+p.rotation+"deg)",zIndex:editing&&selected?100000:p.zIndex}} onDoubleClick={()=>{if(editing&&selected)setCrop(true)}} onPointerDown={start} onPointerMove={e=>{const next=calculate(e);if(next)setPreview(next)}} onPointerUp={e=>finish(e,true)} onPointerCancel={e=>finish(e,false)} onLostPointerCapture={e=>finish(e,false)} onKeyDown={e=>{if(e.key==="Escape"){setCrop(false);return}keyboard(e)}}>
  <div className="w-full h-full overflow-hidden rounded-sm shadow-lg bg-white/80 pointer-events-none"><img ref={photoRef} src={src||"/placeholder.svg"} alt={failed?"Image unavailable":"Vision board photo"} draggable={false} className="w-full h-full" style={{objectFit:p.fit==="contain"?"contain":"cover",objectPosition:`${p.focusX??50}% ${p.focusY??50}%`,transform:`scale(${p.zoom??1})`,transformOrigin:`${p.focusX??50}% ${p.focusY??50}%`}}/></div>
- {editing&&selected&&<><div className="absolute left-1/2 bottom-full mb-2 -translate-x-1/2 flex gap-1 rounded-lg bg-[#103B80] text-white p-1 shadow-lg whitespace-nowrap" style={{transform:`translateX(-50%) rotate(${-p.rotation}deg)`}} onDoubleClick={e=>e.stopPropagation()}>{[["Crop",()=>setCrop(v=>!v)],["Fit",fitPhoto],["Fill",()=>onChange({fit:"cover",zoom:1,focusX:50,focusY:50})],["−",()=>onChange({zoom:Math.max(1,(image.zoom??1)-.1)})],["+",()=>onChange({zoom:Math.min(3,(image.zoom??1)+.1)})],["Reset",()=>onChange({fit:"cover",zoom:1,focusX:50,focusY:50})]].map(([label,action])=><button key={String(label)} type="button" className="min-h-11 px-2 text-xs rounded hover:bg-white/20" onClick={action as ()=>void}>{label==="Crop"&&crop?"Done":String(label)}</button>)}</div><div className="absolute inset-0 border-2 border-dusk-blue pointer-events-none"/><div data-handle="rotate" title="Drag to rotate" className="absolute top-0 left-1/2 -translate-x-1/2 w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-white border-2 border-dusk-blue cursor-grab flex items-center justify-center"><RotateCw className="w-4 h-4 pointer-events-none"/></div><div data-handle="resize" title="Drag to resize" className="absolute bottom-0 right-0 w-11 h-11 sm:w-7 sm:h-7 bg-white border-2 border-dusk-blue cursor-nwse-resize"/></>}
+ {editing&&selected&&<><div className="absolute left-1/2 bottom-full mb-2 -translate-x-1/2 flex gap-1 rounded-lg bg-[#103B80] text-white p-1 shadow-lg whitespace-nowrap" style={{transform:`translateX(-50%) rotate(${-p.rotation}deg)`}} onDoubleClick={e=>e.stopPropagation()}>{[["Crop",()=>setCrop(v=>!v)],["Fit",fitPhoto],["Fill",()=>onChange({fit:"cover",zoom:1,focusX:50,focusY:50})],["−",()=>onChange({zoom:Math.max(1,(image.zoom??1)-.1)})],["+",()=>onChange({zoom:Math.min(3,(image.zoom??1)+.1)})],["Reset",()=>onChange({fit:"cover",zoom:1,focusX:50,focusY:50})]].map(([label,action])=><button key={String(label)} type="button" className="min-h-11 px-2 text-xs rounded hover:bg-white/20" onClick={action as ()=>void}>{label==="Crop"&&crop?"Done":String(label)}</button>)}</div><div className={"absolute inset-0 border-2 pointer-events-none "+(crop?"border-[#FFBF00]":"border-dusk-blue")}>{crop&&<><div className="absolute inset-x-0 top-1/3 border-t border-white/70"/><div className="absolute inset-x-0 top-2/3 border-t border-white/70"/><div className="absolute inset-y-0 left-1/3 border-l border-white/70"/><div className="absolute inset-y-0 left-2/3 border-l border-white/70"/></>}</div><div data-handle="rotate" title="Drag to rotate" className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-white border-2 border-dusk-blue cursor-grab flex items-center justify-center"><RotateCw className="w-4 h-4 pointer-events-none"/></div>{!crop&&(["nw","n","ne","w","e","sw","s","se"] as const).map(side=><div key={side} data-handle={"resize:"+side} title="Drag to resize" className="absolute w-7 h-7 sm:w-5 sm:h-5 flex items-center justify-center" style={{left:side.includes("w")?"0%":side.includes("e")?"100%":"50%",top:side.includes("n")?"0%":side.includes("s")?"100%":"50%",transform:"translate(-50%,-50%)",cursor:side==="n"||side==="s"?"ns-resize":side==="w"||side==="e"?"ew-resize":side==="nw"||side==="se"?"nwse-resize":"nesw-resize"}}><span className="pointer-events-none w-3 h-3 bg-white border-2 border-dusk-blue rounded-sm"/></div>)}</>}
  </div>
 }
 
-export function PhotoFraming({image,onChange}:{image:VisionImage;onChange:(patch:Partial<VisionImage>)=>void}) {
- return <fieldset className="my-4 rounded-xl border border-[#103B80]/20 bg-[#F7EBD8] p-4 text-[#15233C] space-y-3">
- <legend className="px-2 font-semibold">Frame your photo</legend>
- <div className="flex flex-wrap gap-2">
- {(["contain","cover"] as const).map(fit=><button key={fit} type="button" aria-pressed={(image.fit??"cover")===fit} className="min-h-11 rounded-full border border-[#103B80] px-4 aria-pressed:bg-[#103B80] aria-pressed:text-white" onClick={()=>onChange({fit,zoom:1,focusX:50,focusY:50})}>{fit==="contain"?"Fit entire photo":"Fill frame"}</button>)}
- <button type="button" className="min-h-11 underline px-3" onClick={()=>onChange({fit:"cover",zoom:1,focusX:50,focusY:50})}>Reset framing</button>
- </div>
- <div className="grid gap-3 sm:grid-cols-3">
- <label className="flex flex-col gap-1 text-sm">Zoom ({Math.round((image.zoom??1)*100)}%)<input className="w-full h-11 accent-[#103B80]" type="range" min="1" max="3" step=".05" value={image.zoom??1} onChange={e=>onChange({zoom:Number(e.target.value)})}/></label>
- <label className="flex flex-col gap-1 text-sm">Horizontal focus<input className="w-full h-11 accent-[#103B80]" type="range" min="0" max="100" value={image.focusX??50} onChange={e=>onChange({focusX:Number(e.target.value)})}/></label>
- <label className="flex flex-col gap-1 text-sm">Vertical focus<input className="w-full h-11 accent-[#103B80]" type="range" min="0" max="100" value={image.focusY??50} onChange={e=>onChange({focusY:Number(e.target.value)})}/></label>
- </div>
- <p className="text-xs">Adjust the image inside its frame. Your original photo stays unchanged.</p>
- </fieldset>
-}
