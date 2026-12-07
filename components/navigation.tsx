@@ -4,7 +4,7 @@ import { useCalendar } from "./calendar-provider"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import { cn } from "@/lib/utils"
-import { Home, Calendar, CalendarDays, Settings } from "lucide-react"
+import { Home, Calendar, CalendarDays, Settings, Users } from "lucide-react"
 import { useEffect, useState } from "react"
 import { createBrowserClient } from "@/lib/supabase/client"
 import type { User } from "@supabase/supabase-js"
@@ -53,7 +53,7 @@ export function Navigation() {
                 <Link
                   href="/home"
                   className={cn(
-                    "hidden sm:flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors",
+                    "hidden md:flex items-center gap-2 px-2 lg:px-4 py-2 rounded-md text-sm font-medium transition-colors",
                     isActive("/home")
                       ? "bg-pacific-blue text-white"
                       : "text-ink hover:text-dusk-blue hover:bg-grape-soda/20",
@@ -66,7 +66,7 @@ export function Navigation() {
                 <Link
                   href="/months"
                   className={cn(
-                    "hidden sm:flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors",
+                    "hidden md:flex items-center gap-2 px-2 lg:px-4 py-2 rounded-md text-sm font-medium transition-colors",
                     pathname.includes("/month")
                       ? "bg-pacific-blue text-white"
                       : "text-ink hover:text-dusk-blue hover:bg-grape-soda/20",
@@ -79,7 +79,7 @@ export function Navigation() {
                 <Link
                   href="/year-overview"
                   className={cn(
-                    "hidden sm:flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors",
+                    "hidden md:flex items-center gap-2 px-2 lg:px-4 py-2 rounded-md text-sm font-medium transition-colors",
                     isActive("/year-overview")
                       ? "bg-pacific-blue text-white"
                       : "text-ink hover:text-dusk-blue hover:bg-grape-soda/20",
@@ -89,9 +89,10 @@ export function Navigation() {
                   <span className="hidden sm:inline">Overview</span>
                 </Link>
 
+                <Link href="/people" aria-current={isActive("/people")?"page":undefined} className={cn("hidden md:flex items-center gap-2 px-3 py-2 rounded-md text-sm font-medium",isActive("/people")?"bg-[#006D73] text-white":"text-ink hover:bg-grape-soda/20")}><Users className="w-4 h-4"/><span>People</span></Link>
                 <Link
                   href="/settings" aria-label="Account settings"
-                  className="hidden sm:flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors text-ink hover:text-vintage-berry hover:bg-vintage-berry/10"
+                  className="hidden md:flex items-center gap-2 px-2 lg:px-4 py-2 rounded-md text-sm font-medium transition-colors text-ink hover:text-vintage-berry hover:bg-vintage-berry/10"
                 >
                   <Settings className="w-4 h-4" />
                   <span className="hidden sm:inline">Account</span>
@@ -103,14 +104,14 @@ export function Navigation() {
               <>
                 <Link
                   href="/auth/login"
-                  className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors text-ink hover:text-dusk-blue hover:bg-grape-soda/20"
+                  className="flex items-center gap-2 px-2 lg:px-4 py-2 rounded-md text-sm font-medium transition-colors text-ink hover:text-dusk-blue hover:bg-grape-soda/20"
                 >
                   Login
                 </Link>
 
                 <Link
                   href="/auth/sign-up"
-                  className="flex items-center gap-2 px-4 py-2 rounded-md text-sm font-medium transition-colors bg-pacific-blue text-white hover:bg-dusk-blue"
+                  className="flex items-center gap-2 px-2 lg:px-4 py-2 rounded-md text-sm font-medium transition-colors bg-pacific-blue text-white hover:bg-dusk-blue"
                 >
                   Sign Up
                 </Link>
@@ -119,8 +120,8 @@ export function Navigation() {
           </div>
         </div>
       </div>
-      {user && <div className="fixed top-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] bottom-0 left-0 right-0 sm:hidden bg-paper border-t border-silver/40 pb-[env(safe-area-inset-bottom)] grid grid-cols-4 shadow-sm">
-        {[{href:"/home",label:"Annual",Icon:Home},{href:"/months",label:"Months",Icon:Calendar},{href:"/year-overview",label:"Overview",Icon:CalendarDays},{href:"/settings",label:"Account",Icon:Settings}].map(({href,label,Icon})=>{
+      {user && <div className="fixed top-[calc(100dvh-3.5rem-env(safe-area-inset-bottom))] bottom-0 left-0 right-0 md:hidden bg-paper border-t border-silver/40 pb-[env(safe-area-inset-bottom)] grid grid-cols-5 shadow-sm">
+        {[{href:"/home",label:"Annual",Icon:Home},{href:"/months",label:"Months",Icon:Calendar},{href:"/year-overview",label:"Overview",Icon:CalendarDays},{href:"/people",label:"People",Icon:Users},{href:"/settings",label:"Account",Icon:Settings}].map(({href,label,Icon})=>{
           const active=href==="/months"?pathname.startsWith("/month"):pathname===href
           return <Link key={href} href={href} aria-current={active?"page":undefined} className={cn("min-h-14 flex flex-col items-center justify-center gap-1 text-xs",active?"text-dusk-blue bg-grape-soda/15":"text-ink")}><Icon className="w-5 h-5" aria-hidden="true"/>{label}</Link>
         })}
