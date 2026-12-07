@@ -6,7 +6,7 @@ import { useState, useRef, useEffect } from "react"
 import { Upload } from "lucide-react"
 import { uploadVisionImage, isLegacyImage, convertLegacyImage } from "@/lib/supabase/vision-images"
 import { useArrangementRecovery } from "@/lib/use-arrangement-recovery"
-import { DraggableVisionImage } from "./draggable-vision-image"
+import { DraggableVisionImage, PhotoFraming } from "./draggable-vision-image"
 import { cn } from "@/lib/utils"
 
 interface CollageImage {
@@ -19,6 +19,10 @@ interface CollageImage {
   height: number
   rotation: number
   zIndex: number
+  fit?: "contain" | "cover"
+  zoom?: number
+  focusX?: number
+  focusY?: number
 }
 
 interface MonthlyCollageProps {
@@ -33,6 +37,7 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
   const [selected,setSelected]=useState<string|null>(null)
   const images=draft??savedImages
   const editing=draft!==null
+  const selectedImage=images.find(i=>i.id===selected)
   const recovery=useArrangementRecovery(ownerId? `becoming-draft:${ownerId}:${year}:${month}`:null,loadedImages,draft)
   useEffect(()=>{
     if(status==="Saved"&&!dirty&&!editing)recovery.clear()
@@ -192,6 +197,7 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
         <input ref={fileInputRef} type="file" accept="image/jpeg,image/png,image/webp" multiple onChange={handleFileInput} className="hidden" />
       </div>
 
+      {editing && selectedImage && <PhotoFraming image={selectedImage} onChange={patch=>setImages(prev=>prev.map(i=>i.id===selectedImage.id?{...i,...patch}:i))}/>}
       {editing && images.length > 0 && (
         <div className="mt-4 flex justify-center">
           <button
