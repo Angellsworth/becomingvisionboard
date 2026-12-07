@@ -10,7 +10,7 @@ import { uploadVisionImage, isLegacyImage, convertLegacyImage } from "@/lib/supa
 import { LegacyRestore } from "./legacy-restore"
 import { downloadLegacyBackup } from "@/lib/legacy-backup"
 import { useArrangementRecovery } from "@/lib/use-arrangement-recovery"
-import { DraggableVisionImage, PhotoFraming } from "./draggable-vision-image"
+import { DraggableVisionImage } from "./draggable-vision-image"
 import { cn } from "@/lib/utils"
 
 interface CollageImage {
@@ -44,7 +44,6 @@ function AnnualBoard({ year }: { year: number }) {
   const [selected,setSelected]=useState<string|null>(null)
   const images=draft??savedImages
   const editing=draft!==null
-  const selectedImage=images.find(i=>i.id===selected)
   const recovery=useArrangementRecovery(ownerId? `becoming-draft:${ownerId}:${year}:annual`:null,board?.images??null,draft)
   useEffect(()=>{
     if(status==="Saved"&&!dirty&&!editing)recovery.clear()
@@ -242,7 +241,6 @@ function AnnualBoard({ year }: { year: number }) {
           />
         </div>
 
-      {editing && selectedImage && <PhotoFraming image={selectedImage} onChange={patch=>setImages(prev=>prev.map(i=>i.id===selectedImage.id?{...i,...patch}:i))}/>}
         {/* Add More Images Button */}
         {editing && images.length > 0 && (
           <div className="mt-6 flex justify-center">
