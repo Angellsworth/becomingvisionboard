@@ -22,7 +22,6 @@ export default function SignUpPage() {
 
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault()
-    const supabase = createClient()
     setIsLoading(true)
     setError(null)
 
@@ -39,6 +38,7 @@ export default function SignUpPage() {
     }
 
     try {
+      const supabase = createClient()
       const { error } = await supabase.auth.signUp({
         email,
         password,
@@ -49,7 +49,8 @@ export default function SignUpPage() {
       if (error) throw error
       router.push("/auth/sign-up-success")
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred")
+      const message = error instanceof Error ? error.message : "An error occurred"
+      setError(/fetch|network|supabase.*(url|key)|failed to connect/i.test(message) ? "We couldn’t connect to Becoming. Please try again shortly." : message)
     } finally {
       setIsLoading(false)
     }
@@ -107,9 +108,9 @@ export default function SignUpPage() {
                   {isLoading ? "Creating account..." : "Create Account"}
                 </Button>
               </div>
-              <div className="mt-4 text-center text-sm text-muted">
+              <div className="mt-4 text-center text-sm text-[#51483D]">
                 Already have an account?{" "}
-                <Link href="/auth/login" className="text-dusk hover:underline underline-offset-4">
+                <Link href="/auth/login" className="text-[#103B80] font-semibold underline underline-offset-4">
                   Sign in
                 </Link>
               </div>
