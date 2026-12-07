@@ -192,6 +192,7 @@ function AnnualBoard({ year }: { year: number }) {
         {/* Collage Canvas */}
         <div
           ref={canvasRef}
+          onPointerDown={e=>{if(e.target===e.currentTarget)setSelected(null)}}
           onDragOver={handleDragOver}
           onDragLeave={handleDragLeave}
           onDrop={handleDrop}
