@@ -1,8 +1,10 @@
+import { StudioFooter } from "@/components/studio-footer"
 import Link from "next/link"
 import type { ReactNode } from "react"
 
 export function AuthPortal({ children, title, subtitle }: { children: ReactNode; title: string; subtitle: string }) {
- return <main className="min-h-screen bg-[#103B80] text-[#F7EBD8] grid lg:grid-cols-2">
+ return <>
+ <main className="min-h-screen bg-[#103B80] text-[#F7EBD8] grid lg:grid-cols-2">
   <section className="relative flex flex-col overflow-hidden">
    <Link href="/" className="relative z-10 font-serif italic text-4xl px-7 pt-6 w-fit">becoming.</Link>
    <div className="relative z-10 px-7 lg:px-14 pt-7 pb-5">
@@ -23,4 +25,6 @@ export function AuthPortal({ children, title, subtitle }: { children: ReactNode;
    </div>
   </section>
  </main>
+ <StudioFooter />
+ </>
 }
