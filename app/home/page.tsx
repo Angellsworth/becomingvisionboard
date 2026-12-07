@@ -1,5 +1,6 @@
 "use client"
 import { ConnectedIntentions, localDate, weekStart } from "@/components/connected-intentions"
+import { MyIntentions } from "@/components/my-intentions"
 import { BirthStory } from "@/components/birth-story"
 
 import Link from "next/link"
@@ -39,13 +40,14 @@ export default function HomePage() {
      <h1 className="becoming-display italic text-[clamp(3.5rem,7vw,7rem)]">Ah, there<br/>you are.</h1>
      <div className="w-20 h-1 bg-[#FFBF00]"/>
      <p className="font-serif text-2xl md:text-3xl max-w-lg">Somewhere between an idea and an ordinary day, a life begins to change.</p>
-     <Link className="becoming-button" href={"/months/"+month}>Open your chapter <ArrowUpRight size={18} aria-hidden="true"/></Link>
+     <Link className="becoming-button" href="/intentions">My intentions <ArrowUpRight size={18} aria-hidden="true"/></Link>
     </div>
     <picture className="block overflow-hidden">
      <source media="(max-width: 767px)" srcSet="/becoming-mobile.webp"/>
      <img src="/becoming-hero.webp" alt="" className="w-full h-full max-h-[520px] object-cover object-center"/>
     </picture>
    </section>
+   <div className="max-w-7xl mx-auto px-4 sm:px-8 py-5"><MyIntentions compact/></div>
    <section className="max-w-3xl mx-auto px-4 py-5"><BirthStory onboarding /></section>
    <section className="px-5 py-9 md:px-12 md:py-12 bg-[#F7EBD8]">
     <p className="uppercase tracking-[.2em] text-xs mb-2">A life in the making · {year}</p>
