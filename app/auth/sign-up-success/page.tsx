@@ -1,29 +1,10 @@
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card"
+"use client"
+import {useState} from "react"
 import Link from "next/link"
-import { Button } from "@/components/ui/button"
-
-export default function SignUpSuccessPage() {
-  return (
-    <div className="flex min-h-screen w-full items-center justify-center p-6 bg-paper">
-      <div className="w-full max-w-md">
-        <Card className="border-silver/20">
-          <CardHeader>
-            <CardTitle className="text-2xl text-primary">Check Your Email</CardTitle>
-            <CardDescription className="text-muted">
-              We&apos;ve sent you a confirmation link to verify your account
-            </CardDescription>
-          </CardHeader>
-          <CardContent className="space-y-4">
-            <p className="text-sm text-foreground/80">
-              Please check your email and click the confirmation link to activate your account. Once confirmed, you can
-              sign in and start your Becoming journey.
-            </p>
-            <Button asChild className="w-full bg-pacific hover:bg-pacific/90">
-              <Link href="/auth/login">Go to Sign In</Link>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    </div>
-  )
+import {AuthPortal} from "@/components/auth-portal"
+import {createClient} from "@/lib/supabase/client"
+export default function SignUpSuccessPage(){
+ const [email,setEmail]=useState(""),[busy,setBusy]=useState(false),[status,setStatus]=useState("")
+ async function resend(e:React.FormEvent){e.preventDefault();if(busy)return;setBusy(true);setStatus("");try{const {error}=await createClient().auth.resend({type:"signup",email:email.trim(),options:{emailRedirectTo:process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL||window.location.origin+"/home"}});if(error)throw error;setStatus("If this address is eligible for confirmation, a new link has been requested. Check your inbox and spam folder.")}catch{setStatus("We couldn't request another email. Check the address or try again later.")}finally{setBusy(false)}}
+ return <AuthPortal title="Something lovely is beginning." subtitle="One little step before we begin."><section className="space-y-5 p-5 text-[#15233C]"><h1 className="becoming-display italic text-4xl">Check your email.</h1><p>Open your confirmation link to verify your address. Then sign in and we'll help you make Becoming your own.</p><Link href="/auth/login" className="becoming-button inline-flex">Go to sign in</Link><div className="border-t border-[#D6C9B4] pt-5 space-y-3"><h2 className="font-semibold">Didn't receive an email?</h2><p className="text-sm">Check your spam folder and make sure you used the right address. You can request another confirmation below.</p><form onSubmit={resend} className="space-y-3"><label className="block text-sm">Email address<input required type="email" autoComplete="email" value={email} onChange={e=>setEmail(e.target.value)} className="block w-full rounded-lg border border-[#9C8B72] bg-white p-3 min-h-12"/></label><button type="submit" disabled={busy} className="becoming-button disabled:opacity-50">{busy?"Requesting…":"Resend confirmation"}</button></form><p role="status" className="text-sm">{status}</p><Link href="/auth/sign-up" className="underline text-sm">Use a different email</Link></div></section></AuthPortal>
 }
