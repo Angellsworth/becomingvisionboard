@@ -31,7 +31,7 @@ export function MonthlyView({ month }: MonthlyViewProps) {
           <div className="p-7 md:p-12 flex flex-col justify-center gap-4">
             <p className="uppercase tracking-[.18em] text-xs font-semibold">Chapter {String(index+1).padStart(2,"0")} · {chapter.name} {year}</p>
             <h1 className="becoming-display italic text-5xl md:text-7xl">{chapter.title}</h1>
-            <p className="font-serif text-xl md:text-2xl">{chapter.prompt}</p>
+            <p className="font-serif text-xl md:text-2xl">{chapter.prompt}</p><div className="border-t border-current/25 pt-3 flex flex-wrap items-center gap-x-3 gap-y-1"><span className="text-xl" aria-hidden="true">{chapter.zodiacSymbols}</span><span className="text-xs">{chapter.zodiac}</span><span className="text-xs italic">{chapter.seasonalInvitation}</span></div>
           </div>
           <img src={chapter.image} alt="" className="w-full h-48 md:h-full md:max-h-96 object-cover" style={{objectPosition:chapter.position}}/>
         </header>
