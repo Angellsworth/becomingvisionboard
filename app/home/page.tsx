@@ -1,6 +1,7 @@
 "use client"
 import { ConnectedIntentions, localDate, weekStart } from "@/components/connected-intentions"
 import { MyIntentions } from "@/components/my-intentions"
+import { SleepAccounting } from "@/components/sleep-accounting"
 import { BirthStory } from "@/components/birth-story"
 
 import Link from "next/link"
@@ -47,7 +48,7 @@ export default function HomePage() {
      <img src="/becoming-hero.webp" alt="" className="w-full h-full max-h-[520px] object-cover object-center"/>
     </picture>
    </section>
-   <div className="max-w-7xl mx-auto px-4 sm:px-8 py-5"><MyIntentions compact/></div>
+   <div className="max-w-7xl mx-auto px-4 sm:px-8 py-5 space-y-5"><SleepAccounting/><MyIntentions compact/></div>
    <section className="max-w-3xl mx-auto px-4 py-5"><BirthStory onboarding /></section>
    <section className="px-5 py-9 md:px-12 md:py-12 bg-[#F7EBD8]">
     <p className="uppercase tracking-[.2em] text-xs mb-2">A life in the making · {year}</p>
