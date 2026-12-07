@@ -17,7 +17,7 @@ function eligible(p:Intention,period:Period,start:string){
  return period==="day"&&p.period==="week"&&start>=p.period_start&&start<=endOfWeek(p.period_start)
 }
 export function ConnectedIntentions({period,start}:{period:Period;start:string}){
- const [items,setItems]=useState<Intention[]>([]),[owner,setOwner]=useState(""),[ready,setReady]=useState(false),[status,setStatus]=useState(""),[busy,setBusy]=useState(false),[title,setTitle]=useState(""),[parent,setParent]=useState(""),[edit,setEdit]=useState<string|null>(null),[attempt,setAttempt]=useState(0)
+ const [items,setItems]=useState<Intention[]>([]),[owner,setOwner]=useState(""),[ready,setReady]=useState(false),[status,setStatus]=useState(""),[busy,setBusy]=useState(false),[title,setTitle]=useState(""),[parent,setParent]=useState(""),[linkId,setLinkId]=useState<string|null>(null),[edit,setEdit]=useState<string|null>(null),[attempt,setAttempt]=useState(0)
  useEffect(()=>{
  let active=true
  const client=createClient()
@@ -32,12 +32,12 @@ export function ConnectedIntentions({period,start}:{period:Period;start:string})
  }catch{if(active){setReady(false);setStatus("Intentions are not available yet. Your existing vision board is unchanged.")}}
  }
  void load()
- const {data:{subscription}}=client.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){setOwner("");setReady(false);setItems([]);setTitle("");setParent("");setEdit(null)}})
+ const {data:{subscription}}=client.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){setOwner("");setReady(false);setItems([]);setTitle("");setParent("");setEdit(null);setLinkId(null)}})
  return()=>{active=false;subscription.unsubscribe()}
  },[start,attempt])
  const rows=items.filter(i=>i.period===period&&i.period_start===start)
  const parents=items.filter(i=>eligible(i,period,start))
- async function mutate(action:"save"|"toggle"|"delete",item?:Intention){
+ async function mutate(action:"save"|"toggle"|"delete"|"link",item?:Intention){
  if(!ready||busy||!owner)return
  if(action==="save"&&!title.trim())return
  setBusy(true);setStatus("")
@@ -50,13 +50,14 @@ export function ConnectedIntentions({period,start}:{period:Period;start:string})
  if(error||!data)throw error??Error("Delete not confirmed")
  setItems(prev=>prev.filter(i=>i.id!==item.id))
  }else{
- const patch=action==="toggle"?{completed:!item!.completed}:{title:title.trim(),parent_id:parent||null}
- const id=action==="toggle"?item!.id:edit
+ const patch=action==="toggle"?{completed:!item!.completed}:action==="link"?{parent_id:parent||null}:{title:title.trim()}
+ const id=action==="toggle"||action==="link"?item!.id:edit
  const query=id?client.from("becoming_intentions").update(patch).eq("user_id",owner).eq("id",id):client.from("becoming_intentions").insert({...patch,user_id:owner,period,period_start:start})
  const {data,error}=await query.select("id,period,period_start,title,parent_id,completed").single()
  if(error||!data)throw error??Error("Save not confirmed")
  const row=data as Intention
- setItems(prev=>[...prev.filter(i=>i.id!==row.id),row])
+ setItems(prev=>prev.some(i=>i.id===row.id)?prev.map(i=>i.id===row.id?row:i):[...prev,row])
+ if(action==="link"){setLinkId(null);setParent("")}
  if(action==="save"){setTitle("");setParent("");setEdit(null)}
  }
  setStatus("Saved.")
@@ -72,12 +73,14 @@ export function ConnectedIntentions({period,start}:{period:Period;start:string})
  {rows.map(i=><div key={i.id} className="rounded-xl border border-[#D6C9B4] p-3 space-y-2">
  <label className="flex items-start gap-3 min-h-11"><input type="checkbox" className="mt-1 h-5 w-5 accent-[#006D73]" checked={i.completed} disabled={busy} onChange={()=>void mutate("toggle",i)}/><span className={i.completed?"line-through opacity-70":""}>{i.title}</span></label>
  {i.parent_id&&<p className="text-xs text-[#006D73]">Part of: {items.find(p=>p.id===i.parent_id)?.title??"A broader intention"}</p>}
- <div className="flex gap-4 text-sm"><button type="button" className="underline min-h-11" disabled={busy} onClick={()=>{setEdit(i.id);setTitle(i.title);setParent(i.parent_id??"")}}>Edit</button><button type="button" className="underline min-h-11" disabled={busy} onClick={()=>{if(window.confirm("Remove this intention?"))void mutate("delete",i)}}>Remove</button></div>
+ <p className="text-xs text-[#103B80]">Private intention</p>
+ <div className="flex flex-wrap gap-x-4 text-sm"><button type="button" className="underline min-h-11" disabled={busy} onClick={()=>{setEdit(i.id);setTitle(i.title);setLinkId(null);setParent("")}}>Edit intention</button>{period!=="year"&&<button type="button" className="underline min-h-11" disabled={busy} onClick={()=>{setLinkId(linkId===i.id?null:i.id);setParent(i.parent_id??"")}}>{i.parent_id?"Change connection":"Connect to a bigger dream"}</button>}<button type="button" className="underline min-h-11" disabled={busy} onClick={()=>{if(window.confirm("Remove this intention?"))void mutate("delete",i)}}>Remove</button></div>
+ {linkId===i.id&&<div className="rounded-lg bg-[#F7EBD8] p-3 space-y-2"><p className="font-medium text-sm">Is this part of another intention?</p><p className="text-xs">This connects your own intentions. It does not invite anyone.</p><label className="block text-sm">Choose a bigger intention<select className="block w-full min-h-12 rounded-lg border border-[#9C8B72] bg-white p-2 mt-1" value={parent} disabled={busy} onChange={e=>setParent(e.target.value)}><option value="">Keep it independent</option>{parents.map(p=><option key={p.id} value={p.id}>{p.period} · {p.title}</option>)}{i.parent_id&&!parents.some(p=>p.id===i.parent_id)&&<option value={i.parent_id}>Keep current connection</option>}</select></label><div className="flex flex-wrap gap-3"><button type="button" className="becoming-button disabled:opacity-50" disabled={busy} onClick={()=>void mutate("link",i)}>Save connection</button><button type="button" className="underline min-h-11" disabled={busy} onClick={()=>{setLinkId(null);setParent("")}}>Cancel</button></div></div>}
  </div>)}
  <form className="space-y-3" onSubmit={e=>{e.preventDefault();void mutate("save")}}>
  <label className="block font-medium">{edit?"Edit your intention":"Add an intention"}<input value={title} maxLength={300} required disabled={busy} onChange={e=>setTitle(e.target.value)} className="block w-full min-h-12 rounded-lg border border-[#9C8B72] p-3 mt-1 bg-white text-base" placeholder={hints[period]}/></label>
- {period!=="year"&&<label className="block text-sm">Connect to a bigger intention (optional)<select className="block w-full min-h-12 rounded-lg border border-[#9C8B72] bg-white p-2 mt-1" value={parent} disabled={busy} onChange={e=>setParent(e.target.value)}><option value="">Keep it independent</option>{parents.map(p=><option key={p.id} value={p.id}>{p.period} · {p.title}</option>)}</select></label>}
- <div className="flex flex-wrap gap-3"><button className="becoming-button disabled:opacity-50" disabled={busy||!title.trim()}>{busy?"Saving…":edit?"Save intention":"Add intention"}</button>{edit&&<button type="button" className="underline min-h-11" disabled={busy} onClick={()=>{setEdit(null);setTitle("");setParent("")}}>Cancel</button>}</div>
+ <p className="text-xs text-[#103B80]">Start with what matters to you. You can connect it to a bigger dream after saving.</p>
+ <div className="flex flex-wrap gap-3"><button className="becoming-button disabled:opacity-50" disabled={busy||!title.trim()}>{busy?"Saving…":edit?"Save intention":"Add intention"}</button>{edit&&<button type="button" className="underline min-h-11" disabled={busy} onClick={()=>{setEdit(null);setTitle("")}}>Cancel</button>}</div>
  </form><p role="status" className="text-sm">{status}</p><p className="text-xs">Private to you. No pressure, no streaks.</p></>}
  </div></section>
 }
