@@ -3,7 +3,7 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "build": "unzip -o public/becoming-artwork.zip becoming-hero.webp becoming-mobile.webp becoming-features.webp -d public && next build",
+    "build": "unzip -o public/becoming-artwork.zip becoming-hero.webp becoming-mobile.webp becoming-features.webp -d public && unzip -o public/becoming-chapters.zip 'chapter-*.webp' -d public && next build",
     "dev": "next dev",
     "lint": "eslint .",
     "start": "next start",
