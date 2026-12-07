@@ -9,7 +9,7 @@ Work in order, complete coherent user journeys, and capture new ideas in the bac
 - [x] User verified migrations 009–011 and recurring commitments visible.
 - [ ] Confirm migration 012 exists, RLS enabled and owner policies work.
 - [ ] Test single occurrence edit, overnight continuation, skip, restore and reload.
-- [ ] Add automated tests for recurrence, midnight, overlap, exception and capacity arithmetic.
+- [x] Add automated tests for recurrence, midnight, overlap, exception and capacity arithmetic. Verification #86: 12 passed, 0 failed; typecheck, build and high-severity audit also passed. These are pure calculation tests, not database or browser tests.
 - [ ] Preserve historical schedules with future-only series revisions; define effects on existing exceptions and avoid destructive edits.
 - [ ] Reconcile estimated vs timed categories without misleading capacity after shortened/skipped commitments; label unknown time and protect recovery.
 - [ ] Verify sleep logging, recorded budget preservation, and missing vs zero.
