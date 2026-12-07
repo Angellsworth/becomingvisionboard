@@ -1,6 +1,7 @@
 "use client"
 
 import type React from "react"
+import { AuthPortal } from "@/components/auth-portal"
 
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
@@ -55,12 +56,11 @@ export default function SignUpPage() {
   }
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center p-6 bg-paper">
-      <div className="w-full max-w-sm">
-        <Card className="border-silver/20">
+    <AuthPortal title="Oh, the things you might yet become." subtitle="Every extraordinary life begins somewhere.">
+        <Card className="border-0 shadow-none bg-transparent text-[#15233C]">
           <CardHeader>
-            <CardTitle className="text-2xl text-primary">Begin Your Journey</CardTitle>
-            <CardDescription className="text-muted">Create an account to start Becoming</CardDescription>
+            <CardTitle className="becoming-display text-4xl text-[#15233C]">Begin anywhere</CardTitle>
+            <CardDescription className="text-[#15233C]">Create your Becoming account.</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSignUp}>
@@ -69,38 +69,41 @@ export default function SignUpPage() {
                   <Label htmlFor="email">Email</Label>
                   <Input
                     id="email"
+                    autoComplete="email"
                     type="email"
                     placeholder="you@example.com"
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="border-silver/30 focus:border-pacific"
+                    className="min-h-12 bg-white/60 border-[#9C8B72] text-base focus-visible:ring-[#103B80]"
                   />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="password">Password</Label>
                   <Input
                     id="password"
+                    autoComplete="new-password"
                     type="password"
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="border-silver/30 focus:border-pacific"
+                    className="min-h-12 bg-white/60 border-[#9C8B72] text-base focus-visible:ring-[#103B80]"
                   />
                 </div>
                 <div className="grid gap-2">
                   <Label htmlFor="repeat-password">Confirm Password</Label>
                   <Input
                     id="repeat-password"
+                    autoComplete="new-password"
                     type="password"
                     required
                     value={repeatPassword}
                     onChange={(e) => setRepeatPassword(e.target.value)}
-                    className="border-silver/30 focus:border-pacific"
+                    className="min-h-12 bg-white/60 border-[#9C8B72] text-base focus-visible:ring-[#103B80]"
                   />
                 </div>
-                {error && <p className="text-sm text-berry">{error}</p>}
-                <Button type="submit" className="w-full bg-pacific hover:bg-pacific/90" disabled={isLoading}>
+                {error && <p role="alert" className="text-sm text-[#A60D45]">{error}</p>}
+                <Button type="submit" className="w-full min-h-12 rounded-full bg-[#FFBF00] text-[#15233C] hover:bg-[#E9AD00] font-semibold" disabled={isLoading}>
                   {isLoading ? "Creating account..." : "Create Account"}
                 </Button>
               </div>
@@ -113,7 +116,6 @@ export default function SignUpPage() {
             </form>
           </CardContent>
         </Card>
-      </div>
-    </div>
+    </AuthPortal>
   )
 }
