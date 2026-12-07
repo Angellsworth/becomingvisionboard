@@ -43,4 +43,4 @@ Target: January 1, 2027. Target is conditional on readiness, not a guarantee. Up
 Personal core must be reliable and beautiful; defer unfinished social features rather than expose broken or unsafe functionality. No destructive migration, production deploy or merge without explicit approval. No user data changes made by this tracker.
 
 ## Current next action
-Implement approved landing page using clean optimized artwork; verify assets and build. Keep repair work visible as a release blocker. Update checklist only on evidence.
+Landing preview route /landing-preview committed in 773d583742374f23d450bd62c4a1ebf9e437c037. Responsive structure and auth links implemented; temporary SVG architectural study is not approved production artwork. Next: preserve approved reference assets, replace temporary illustration, verify build and inspect desktop/mobile preview. Keep repair work visible as a release blocker. Update checklist only on evidence.
