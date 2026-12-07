@@ -5,7 +5,7 @@ import { RotateCw } from "lucide-react"
 import { useVisionImage } from "@/lib/supabase/vision-images"
 
 export interface VisionImage {
-  id:string; url:string; storagePath?:string; x:number; y:number; width:number; height:number; rotation:number; zIndex:number
+  id:string; url:string; storagePath?:string; x:number; y:number; width:number; height:number; rotation:number; zIndex:number; fit?:"contain"|"cover"; zoom?:number; focusX?:number; focusY?:number
 }
 export function clampPosition(image:VisionImage,x:number,y:number) {
   return {x:Math.max(0,Math.min(Math.max(0,100-image.width),x)),y:Math.max(0,Math.min(Math.max(0,100-image.height),y))}
@@ -56,7 +56,23 @@ export function DraggableVisionImage({image,editing,selected,onSelect,onChange}:
  }
  const p={...image,...preview}
  return <div tabIndex={editing?0:undefined} onFocus={editing?onSelect:undefined} aria-label={editing?"Photo. Arrow keys move it.":undefined} className={"absolute select-none "+(editing?"touch-none cursor-move":"")} style={{left:p.x+"%",top:p.y+"%",width:p.width+"%",height:p.height+"%",transform:"rotate("+p.rotation+"deg)",zIndex:p.zIndex}} onPointerDown={start} onPointerMove={e=>{const next=calculate(e);if(next)setPreview(next)}} onPointerUp={e=>finish(e,true)} onPointerCancel={e=>finish(e,false)} onLostPointerCapture={e=>finish(e,false)} onKeyDown={keyboard}>
- <img src={src||"/placeholder.svg"} alt={failed?"Image unavailable":"Vision board photo"} draggable={false} className="w-full h-full object-cover rounded-sm shadow-lg pointer-events-none"/>
+ <div className="w-full h-full overflow-hidden rounded-sm shadow-lg bg-white/80 pointer-events-none"><img src={src||"/placeholder.svg"} alt={failed?"Image unavailable":"Vision board photo"} draggable={false} className="w-full h-full" style={{objectFit:p.fit==="contain"?"contain":"cover",objectPosition:`${p.focusX??50}% ${p.focusY??50}%`,transform:`scale(${p.zoom??1})`,transformOrigin:`${p.focusX??50}% ${p.focusY??50}%`}}/></div>
  {editing&&selected&&<><div className="absolute inset-0 border-2 border-dusk-blue pointer-events-none"/><div data-handle="rotate" title="Drag to rotate" className="absolute top-0 left-1/2 -translate-x-1/2 w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-white border-2 border-dusk-blue cursor-grab flex items-center justify-center"><RotateCw className="w-4 h-4 pointer-events-none"/></div><div data-handle="resize" title="Drag to resize" className="absolute bottom-0 right-0 w-11 h-11 sm:w-7 sm:h-7 bg-white border-2 border-dusk-blue cursor-nwse-resize"/></>}
  </div>
+}
+
+export function PhotoFraming({image,onChange}:{image:VisionImage;onChange:(patch:Partial<VisionImage>)=>void}) {
+ return <fieldset className="my-4 rounded-xl border border-[#103B80]/20 bg-[#F7EBD8] p-4 text-[#15233C] space-y-3">
+ <legend className="px-2 font-semibold">Frame your photo</legend>
+ <div className="flex flex-wrap gap-2">
+ {(["contain","cover"] as const).map(fit=><button key={fit} type="button" aria-pressed={(image.fit??"cover")===fit} className="min-h-11 rounded-full border border-[#103B80] px-4 aria-pressed:bg-[#103B80] aria-pressed:text-white" onClick={()=>onChange({fit,zoom:1,focusX:50,focusY:50})}>{fit==="contain"?"Fit entire photo":"Fill frame"}</button>)}
+ <button type="button" className="min-h-11 underline px-3" onClick={()=>onChange({fit:"cover",zoom:1,focusX:50,focusY:50})}>Reset framing</button>
+ </div>
+ <div className="grid gap-3 sm:grid-cols-3">
+ <label className="flex flex-col gap-1 text-sm">Zoom ({Math.round((image.zoom??1)*100)}%)<input className="w-full h-11 accent-[#103B80]" type="range" min="1" max="3" step=".05" value={image.zoom??1} onChange={e=>onChange({zoom:Number(e.target.value)})}/></label>
+ <label className="flex flex-col gap-1 text-sm">Horizontal focus<input className="w-full h-11 accent-[#103B80]" type="range" min="0" max="100" value={image.focusX??50} onChange={e=>onChange({focusX:Number(e.target.value)})}/></label>
+ <label className="flex flex-col gap-1 text-sm">Vertical focus<input className="w-full h-11 accent-[#103B80]" type="range" min="0" max="100" value={image.focusY??50} onChange={e=>onChange({focusY:Number(e.target.value)})}/></label>
+ </div>
+ <p className="text-xs">Adjust the image inside its frame. Your original photo stays unchanged.</p>
+ </fieldset>
 }
