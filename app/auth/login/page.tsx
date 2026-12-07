@@ -21,11 +21,11 @@ export default function LoginPage() {
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault()
-    const supabase = createClient()
     setIsLoading(true)
     setError(null)
 
     try {
+      const supabase = createClient()
       const { error } = await supabase.auth.signInWithPassword({
         email,
         password,
@@ -34,7 +34,8 @@ export default function LoginPage() {
       router.push("/home")
       router.refresh()
     } catch (error: unknown) {
-      setError(error instanceof Error ? error.message : "An error occurred")
+      const message = error instanceof Error ? error.message : "An error occurred"
+      setError(/fetch|network|supabase.*(url|key)|failed to connect/i.test(message) ? "We couldn’t connect to Becoming. Please try again shortly." : message)
     } finally {
       setIsLoading(false)
     }
@@ -75,15 +76,15 @@ export default function LoginPage() {
                     className="min-h-12 bg-white/60 border-[#9C8B72] text-base focus-visible:ring-[#103B80]"
                   />
                 </div>
-                <Link href="/auth/forgot-password" className="text-sm underline text-dusk-blue">Forgot your password?</Link>
+                <Link href="/auth/forgot-password" className="text-sm underline text-[#103B80]">Forgot your password?</Link>
                 {error && <p role="alert" className="text-sm text-[#A60D45]">{error}</p>}
                 <Button type="submit" className="w-full min-h-12 rounded-full bg-[#FFBF00] text-[#15233C] hover:bg-[#E9AD00] font-semibold" disabled={isLoading}>
                   {isLoading ? "Signing in..." : "Sign In"}
                 </Button>
               </div>
-              <div className="mt-4 text-center text-sm text-muted">
+              <div className="mt-4 text-center text-sm text-[#51483D]">
                 Don&apos;t have an account?{" "}
-                <Link href="/auth/sign-up" className="text-dusk hover:underline underline-offset-4">
+                <Link href="/auth/sign-up" className="text-[#103B80] font-semibold underline underline-offset-4">
                   Sign up
                 </Link>
               </div>
