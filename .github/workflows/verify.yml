@@ -28,5 +28,9 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec next typegen
       - run: pnpm typecheck
+      - name: Calendar regression tests
+        run: node --experimental-strip-types --test tests/life-capacity.test.mjs
+        env:
+          TZ: America/Denver
       - run: pnpm build
       - run: pnpm audit --audit-level high
