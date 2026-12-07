@@ -1,3 +1,4 @@
+import { StudioFooter } from "@/components/studio-footer"
 import Link from "next/link"
 
 const features = [
@@ -53,5 +54,6 @@ export default function LandingPage() {
     <p className="font-serif italic text-lg leading-tight max-w-[210px] mx-auto">{description}</p>
    </article>)}
   </section>
+  <StudioFooter />
  </main>
 }
