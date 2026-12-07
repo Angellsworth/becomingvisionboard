@@ -63,3 +63,24 @@ test("nominal civil-day budget stays explicit across DST",()=>{
  const x=reconcileDay([],d("2027-03-14"),zero,0)
  assert.equal(x.left,1440)
 })
+
+test("future revision preserves earlier work and starts on exclusive boundary",()=>{
+ const old=entry({effective_until:"2026-12-14"})
+ const newer=entry({id:"b",effective_from:"2026-12-14",weekdays:[0,1,2,3,4],start_minute:480,end_minute:930})
+ assert.equal(reconcileDay([old,newer],d("2026-12-07"),zero,0).timed,720)
+ assert.equal(reconcileDay([old,newer],d("2026-12-14"),zero,0).timed,450)
+ assert.equal(occurrence(old,d("2026-12-14")),null)
+ assert.equal(reconcileDay([old,newer],d("2026-12-18"),zero,0).timed,450)
+})
+test("old overnight session finishes on revision boundary",()=>{
+ const old={...sleep,effective_until:"2026-12-08"}
+ const newer={...sleep,id:"s2",effective_from:"2026-12-08",start_minute:1260,end_minute:480}
+ assert.deepEqual(dayParts([old,newer],d("2026-12-08")).map(p=>[p.entry.id,p.start,p.end]),[["s",0,360],["s2",1260,1440]])
+ assert.equal(reconcileDay([old,newer],d("2026-12-09"),zero,0).timed,660)
+})
+test("earlier exception remains effective after a future split",()=>{
+ const old={...sleep,effective_until:"2026-12-09",becoming_commitment_exceptions:[exception("2026-12-07",1320,480)]}
+ const newer={...sleep,id:"s2",effective_from:"2026-12-09"}
+ assert.equal(reconcileDay([old,newer],d("2026-12-08"),zero,0).timed,600)
+ assert.equal(reconcileDay([old,newer],d("2026-12-10"),zero,0).timed,480)
+})
