@@ -27,6 +27,58 @@ export function DraggableVisionImage({image,editing,selected,onSelect,onChange}:
  useEffect(()=>{if(!selected||!editing)setCrop(false)},[selected,editing])
  const [preview,setPreview]=useState<Partial<VisionImage>|null>(null)
  const drag=useRef<{id:number;mode:string;px:number;py:number;cx:number;cy:number;w:number;h:number;initial:VisionImage}|null>(null)
+ const touches=useRef(new Map<number,{x:number;y:number}>())
+ const pinch=useRef<{distance:number;zoom:number;next:number}|null>(null)
+ const distance=()=>{const [a,b]=Array.from(touches.current.values());return a&&b?Math.hypot(a.x-b.x,a.y-b.y):0}
+ function pointerStart(e:PointerEvent<HTMLDivElement>){
+   if(editing&&e.pointerType==="touch"&&!(e.target as HTMLElement).closest("button,input,label,fieldset,[data-handle]")){
+     if(touches.current.size>=2)return
+     touches.current.set(e.pointerId,{x:e.clientX,y:e.clientY})
+     e.currentTarget.setPointerCapture(e.pointerId)
+     if(touches.current.size===2){
+       const gap=distance()
+       if(gap>0){const zoom=image.zoom??1;pinch.current={distance:gap,zoom,next:zoom};drag.current=null;setPreview(null);onSelect();setCrop(true)}
+       return
+     }
+   }
+   if(!pinch.current)start(e)
+ }
+ function pointerMove(e:PointerEvent<HTMLDivElement>){
+   if(touches.current.has(e.pointerId))touches.current.set(e.pointerId,{x:e.clientX,y:e.clientY})
+   const gesture=pinch.current
+   if(gesture){
+     if(touches.current.size===2){gesture.next=Math.max(1,Math.min(3,gesture.zoom*distance()/gesture.distance));setPreview({zoom:gesture.next})}
+     return
+   }
+   const next=calculate(e);if(next)setPreview(next)
+ }
+ function pointerFinish(e:PointerEvent<HTMLDivElement>,commit:boolean){
+   const tracked=touches.current.delete(e.pointerId)
+   if(pinch.current){
+     if(!tracked)return
+     const gesture=pinch.current
+     if(!commit||touches.current.size===0){
+       pinch.current=null;touches.current.clear();drag.current=null;setPreview(null)
+       if(commit&&gesture.next!==gesture.zoom)onChange({zoom:gesture.next})
+     }
+     return
+   }
+   finish(e,commit)
+ }
+ useEffect(()=>{
+   if(!editing||!selected){touches.current.clear();pinch.current=null;drag.current=null;setPreview(null)}
+ },[editing,selected])
+ useEffect(()=>{
+   const frame=frameRef.current
+   if(!frame||!editing||!selected||!crop)return
+   const wheel=(e:WheelEvent)=>{
+     e.preventDefault()
+     const next=Math.max(1,Math.min(3,(image.zoom??1)*Math.exp(-e.deltaY*(e.deltaMode===1?.025:.002))))
+     if(next!==(image.zoom??1))onChange({zoom:next})
+   }
+   frame.addEventListener("wheel",wheel,{passive:false})
+   return ()=>frame.removeEventListener("wheel",wheel)
+ },[editing,selected,crop,image.zoom,onChange])
  function start(e:PointerEvent<HTMLDivElement>) {
    if(!editing||!e.isPrimary||e.button!==0||(e.target as HTMLElement).closest("button,input,label,fieldset"))return
    const parent=e.currentTarget.parentElement
@@ -80,7 +132,7 @@ export function DraggableVisionImage({image,editing,selected,onSelect,onChange}:
    e.preventDefault();onSelect();onChange(clampPosition(image,image.x+o[0],image.y+o[1]))
  }
  const p={...image,...preview}
- return <div ref={frameRef} tabIndex={editing?0:undefined} onFocus={editing?onSelect:undefined} aria-label={editing?"Photo. Arrow keys move it.":undefined} className={"absolute select-none "+(editing?(crop&&selected?"touch-none cursor-grab":"touch-none cursor-move"):"")} style={{left:p.x+"%",top:p.y+"%",width:p.width+"%",height:p.height+"%",transform:"rotate("+p.rotation+"deg)",zIndex:editing&&selected?100000:p.zIndex}} onDoubleClick={()=>{if(editing&&selected)setCrop(true)}} onPointerDown={start} onPointerMove={e=>{const next=calculate(e);if(next)setPreview(next)}} onPointerUp={e=>finish(e,true)} onPointerCancel={e=>finish(e,false)} onLostPointerCapture={e=>finish(e,false)} onKeyDown={e=>{if(e.key==="Escape"){setCrop(false);return}keyboard(e)}}>
+ return <div ref={frameRef} tabIndex={editing?0:undefined} onFocus={editing?onSelect:undefined} aria-label={editing?"Photo. Arrow keys move it.":undefined} className={"absolute select-none "+(editing?(crop&&selected?"touch-none cursor-grab":"touch-none cursor-move"):"")} style={{left:p.x+"%",top:p.y+"%",width:p.width+"%",height:p.height+"%",transform:"rotate("+p.rotation+"deg)",zIndex:editing&&selected?100000:p.zIndex}} onDoubleClick={()=>{if(editing&&selected)setCrop(true)}} onPointerDown={pointerStart} onPointerMove={pointerMove} onPointerUp={e=>pointerFinish(e,true)} onPointerCancel={e=>pointerFinish(e,false)} onLostPointerCapture={e=>pointerFinish(e,false)} onKeyDown={e=>{if(e.key==="Escape"){setCrop(false);return}keyboard(e)}}>
  <div className="w-full h-full overflow-hidden rounded-sm shadow-lg bg-white/80 pointer-events-none"><img ref={photoRef} src={src||"/placeholder.svg"} alt={failed?"Image unavailable":"Vision board photo"} draggable={false} className="w-full h-full" style={{objectFit:p.fit==="contain"?"contain":"cover",objectPosition:`${p.focusX??50}% ${p.focusY??50}%`,transform:`scale(${p.zoom??1})`,transformOrigin:`${p.focusX??50}% ${p.focusY??50}%`}}/></div>
  {editing&&selected&&<><div className="absolute left-1/2 bottom-full mb-2 -translate-x-1/2 flex gap-1 rounded-lg bg-[#103B80] text-white p-1 shadow-lg whitespace-nowrap" style={{transform:`translateX(-50%) rotate(${-p.rotation}deg)`}} onDoubleClick={e=>e.stopPropagation()}>{[["Crop",()=>setCrop(v=>!v)],["Fit",fitPhoto],["Fill",()=>onChange({fit:"cover",zoom:1,focusX:50,focusY:50})],["−",()=>onChange({zoom:Math.max(1,(image.zoom??1)-.1)})],["+",()=>onChange({zoom:Math.min(3,(image.zoom??1)+.1)})],["Reset",()=>onChange({fit:"cover",zoom:1,focusX:50,focusY:50})]].map(([label,action])=><button key={String(label)} type="button" className="min-h-11 px-2 text-xs rounded hover:bg-white/20" onClick={action as ()=>void}>{label==="Crop"&&crop?"Done":String(label)}</button>)}</div><div className={"absolute inset-0 border-2 pointer-events-none "+(crop?"border-[#FFBF00]":"border-dusk-blue")}>{crop&&<><div className="absolute inset-x-0 top-1/3 border-t border-white/70"/><div className="absolute inset-x-0 top-2/3 border-t border-white/70"/><div className="absolute inset-y-0 left-1/3 border-l border-white/70"/><div className="absolute inset-y-0 left-2/3 border-l border-white/70"/></>}</div><div data-handle="rotate" title="Drag to rotate" className="absolute top-full mt-2 left-1/2 -translate-x-1/2 w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-white border-2 border-dusk-blue cursor-grab flex items-center justify-center"><RotateCw className="w-4 h-4 pointer-events-none"/></div>{!crop&&(["nw","n","ne","w","e","sw","s","se"] as const).map(side=><div key={side} data-handle={"resize:"+side} title="Drag to resize" className="absolute w-7 h-7 sm:w-5 sm:h-5 flex items-center justify-center" style={{left:side.includes("w")?"0%":side.includes("e")?"100%":"50%",top:side.includes("n")?"0%":side.includes("s")?"100%":"50%",transform:"translate(-50%,-50%)",cursor:side==="n"||side==="s"?"ns-resize":side==="w"||side==="e"?"ew-resize":side==="nw"||side==="se"?"nwse-resize":"nesw-resize"}}><span className="pointer-events-none w-3 h-3 bg-white border-2 border-dusk-blue rounded-sm"/></div>)}</>}
  </div>
