@@ -2,12 +2,12 @@ export const budgetKeys=["sleep","work","care","transitions","recovery","intenti
 export type BudgetKey=typeof budgetKeys[number]
 export type BudgetDay=Record<BudgetKey,number>
 export type CommitmentException={occurrence_date:string;skipped:boolean;start_minute:number;end_minute:number}
-export type TimedCommitment={id:string;title:string;category:BudgetKey;weekdays:number[];start_minute:number;end_minute:number;effective_from:string;fixed:boolean;becoming_commitment_exceptions?:CommitmentException[]}
+export type TimedCommitment={id:string;title:string;category:BudgetKey;weekdays:number[];start_minute:number;end_minute:number;effective_from:string;effective_until?:string|null;fixed:boolean;becoming_commitment_exceptions?:CommitmentException[]}
 export function localDate(d:Date){return [d.getFullYear(),String(d.getMonth()+1).padStart(2,"0"),String(d.getDate()).padStart(2,"0")].join("-")}
 export function weekDates(today:Date,offset=0){return Array.from({length:7},(_,i)=>{const d=new Date(today);d.setHours(12,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7)+offset*7+i);return d})}
 export function occurrence(e:TimedCommitment,date:Date){
  const key=localDate(date)
- if(!e.weekdays.includes((date.getDay()+6)%7)||e.effective_from>key)return null
+ if(!e.weekdays.includes((date.getDay()+6)%7)||e.effective_from>key||(e.effective_until!=null&&key>=e.effective_until))return null
  const override=e.becoming_commitment_exceptions?.find(x=>x.occurrence_date===key)
  if(override?.skipped)return null
  return {...e,start_minute:override?.start_minute??e.start_minute,end_minute:override?.end_minute??e.end_minute,occurrence_date:key,adjusted:!!override}
