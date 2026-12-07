@@ -1,6 +1,7 @@
 "use client"
 
 import type React from "react"
+import { AuthPortal } from "@/components/auth-portal"
 
 import { createClient } from "@/lib/supabase/client"
 import { Button } from "@/components/ui/button"
@@ -40,12 +41,11 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen w-full items-center justify-center p-6 bg-paper">
-      <div className="w-full max-w-sm">
-        <Card className="border-silver/20">
+    <AuthPortal title="Ah, you've found your way back." subtitle="There is still so much life to live.">
+        <Card className="border-0 shadow-none bg-transparent text-[#15233C]">
           <CardHeader>
-            <CardTitle className="text-2xl text-primary">Welcome Back</CardTitle>
-            <CardDescription className="text-muted">Sign in to continue your Becoming journey</CardDescription>
+            <CardTitle className="becoming-display text-4xl text-[#15233C]">Welcome back</CardTitle>
+            <CardDescription className="text-[#15233C]">Sign in to your account.</CardDescription>
           </CardHeader>
           <CardContent>
             <form onSubmit={handleLogin}>
@@ -60,7 +60,7 @@ export default function LoginPage() {
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    className="border-silver/30 focus:border-pacific"
+                    className="min-h-12 bg-white/60 border-[#9C8B72] text-base focus-visible:ring-[#103B80]"
                   />
                 </div>
                 <div className="grid gap-2">
@@ -72,12 +72,12 @@ export default function LoginPage() {
                     required
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="border-silver/30 focus:border-pacific"
+                    className="min-h-12 bg-white/60 border-[#9C8B72] text-base focus-visible:ring-[#103B80]"
                   />
                 </div>
                 <Link href="/auth/forgot-password" className="text-sm underline text-dusk-blue">Forgot your password?</Link>
-                {error && <p className="text-sm text-berry">{error}</p>}
-                <Button type="submit" className="w-full bg-pacific hover:bg-pacific/90" disabled={isLoading}>
+                {error && <p role="alert" className="text-sm text-[#A60D45]">{error}</p>}
+                <Button type="submit" className="w-full min-h-12 rounded-full bg-[#FFBF00] text-[#15233C] hover:bg-[#E9AD00] font-semibold" disabled={isLoading}>
                   {isLoading ? "Signing in..." : "Sign In"}
                 </Button>
               </div>
@@ -90,7 +90,6 @@ export default function LoginPage() {
             </form>
           </CardContent>
         </Card>
-      </div>
-    </div>
+    </AuthPortal>
   )
 }
