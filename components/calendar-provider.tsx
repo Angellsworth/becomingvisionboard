@@ -7,8 +7,19 @@ const CalendarContext = createContext<Calendar | null>(null)
 
 export function CalendarProvider({ children }: { children: ReactNode }) {
   const [today, setToday] = useState<Date | null>(null)
-  const [selectedYear, selectYear] = useState<number | null>(null)
+  const [selectedYear, setSelectedYear] = useState<number | null>(null)
+  const selectYear = (year: number | null) => {
+    setSelectedYear(year)
+    try {
+      if (year === null) sessionStorage.removeItem("becoming:selected-year")
+      else sessionStorage.setItem("becoming:selected-year", String(year))
+    } catch { /* Storage may be unavailable. */ }
+  }
   useEffect(() => {
+    try {
+      const saved = sessionStorage.getItem("becoming:selected-year")
+      if (saved && /^\d{4}$/.test(saved) && Number(saved) >= 1900 && Number(saved) <= 9999) setSelectedYear(Number(saved))
+    } catch { /* Follow the current year when storage is unavailable. */ }
     const refresh = () => {
       const now = new Date()
       setToday(previous => previous && previous.getFullYear() === now.getFullYear() && previous.getMonth() === now.getMonth() && previous.getDate() === now.getDate() ? previous : now)
