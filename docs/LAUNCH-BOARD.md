@@ -44,3 +44,8 @@ Personal core must be reliable and beautiful; defer unfinished social features r
 
 ## Current next action
 Landing preview route /landing-preview committed in 773d583742374f23d450bd62c4a1ebf9e437c037. Responsive structure and auth links implemented; temporary SVG architectural study is not approved production artwork. Next: preserve approved reference assets, replace temporary illustration, verify build and inspect desktop/mobile preview. Keep repair work visible as a release blocker. Update checklist only on evidence.
+
+## Implementation log — December 6
+- Public root route updated in ccfd461187efba4bfe5845131a0701bc53a65e1f; original artwork and verification outstanding.
+- Authenticated /home Today shell updated in ce526c3a506c530f91df0dc7b0362ae3ea840265; existing AnnualCollage retained, live local date, links to months and overview. Temporary sun icon, not final artwork. Daily actions and connected goals not implemented. Build and auth verification pending.
+- Next: align shared navigation and auth screens, then resolve repair blockers before release. Artwork remains outstanding.
