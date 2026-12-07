@@ -136,3 +136,59 @@
     @apply bg-background text-foreground leading-relaxed;
   }
 }
+
+/* Keep page content above mobile navigation and iOS home indicator. */
+@media (max-width: 639px) {
+ body:has(nav) { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+ input, textarea, select { font-size: 16px; }
+}
+
+/* Becoming 2: approved visual foundation. Opt in per screen during migration. */
+:root {
+ --becoming-cobalt: #163EAB;
+ --becoming-gold: #FFBF00;
+ --becoming-raspberry: #A60D45;
+ --becoming-teal: #006D73;
+ --becoming-coral: #F47B68;
+ --becoming-cream: #F7EBD8;
+ --becoming-ink: #15233C;
+ --becoming-oxblood: #791D35;
+ --becoming-orchid: #E8BBD5;
+ --becoming-pistachio: #C8D4A4;
+ --becoming-space: clamp(1rem, 4vw, 4rem);
+}
+.becoming-surface {
+ background: var(--becoming-cream);
+ color: var(--becoming-ink);
+ font-family: var(--font-sans), system-ui, sans-serif;
+}
+.becoming-display {
+ font-family: var(--font-serif), Georgia, serif;
+ font-weight: 600;
+ line-height: 1.02;
+ letter-spacing: -.035em;
+ text-wrap: balance;
+}
+.becoming-button {
+ display: inline-flex;
+ align-items: center;
+ justify-content: center;
+ gap: .75rem;
+ min-height: 48px;
+ padding: .75rem 1.5rem;
+ border-radius: 999px;
+ background: var(--becoming-gold);
+ color: var(--becoming-ink);
+ font-weight: 650;
+ text-decoration: none;
+ transition: transform 180ms ease, box-shadow 180ms ease;
+}
+@media (hover: hover) {
+ .becoming-button:hover { transform: translateY(-2px); box-shadow: 0 5px 0 rgb(21 35 60 / .18); }
+}
+.becoming-button:active { transform: translateY(1px); }
+.becoming-surface :focus-visible { outline: 3px solid currentColor; outline-offset: 4px; }
+@media (prefers-reduced-motion: reduce) {
+ .becoming-button { transition: none; }
+ .becoming-button:hover, .becoming-button:active { transform: none; }
+}
