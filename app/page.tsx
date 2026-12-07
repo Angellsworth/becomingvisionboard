@@ -1,105 +1,48 @@
-import { CurrentYear } from "@/components/calendar-provider"
-import { Navigation } from "@/components/navigation"
-import { RotatingQuote } from "@/components/rotating-quote"
-import { Button } from "@/components/ui/button"
 import Link from "next/link"
 
+const features = [
+ ["Learn","Open your mind.","#F5E477"],
+ ["Grow","Make room for change.","#F47B68"],
+ ["Explore","Follow your curiosity.","#C8D4A4"],
+ ["Create","Imagine what could be.","#E8BBD5"],
+ ["Connect","Make life lovelier together.","#F7EBD8"],
+]
+
 export default function LandingPage() {
-  return (
-    <>
-      <Navigation />
-      <main className="min-h-screen pt-16">
-        <div className="max-w-4xl mx-auto px-6 py-24">
-          {/* Hero Section */}
-          <div className="text-center space-y-6 mb-16">
-            <h1 className="font-serif text-6xl md:text-7xl text-primary leading-tight text-balance">Becoming <CurrentYear /></h1>
-            <p className="text-xl md:text-2xl text-foreground/80 leading-relaxed text-pretty max-w-2xl mx-auto">
-              A gentle space to visualize your transformation through collages, baby steps, and reflection
-            </p>
-            <div className="flex gap-4 justify-center pt-6">
-              <Button asChild size="lg" className="bg-pacific hover:bg-pacific/90 text-white">
-                <Link href="/auth/sign-up">Begin Your Journey</Link>
-              </Button>
-              <Button
-                asChild
-                size="lg"
-                variant="outline"
-                className="border-dusk text-dusk hover:bg-dusk/10 bg-transparent"
-              >
-                <Link href="/auth/login">Sign In</Link>
-              </Button>
-            </div>
-          </div>
-
-          {/* Inspirational Quotes Section */}
-          <RotatingQuote />
-
-          {/* Features */}
-          <div className="grid md:grid-cols-3 gap-8 mt-24">
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-full bg-pacific/20 flex items-center justify-center mb-4">
-                <svg className="w-6 h-6 text-pacific" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"
-                  />
-                </svg>
-              </div>
-              <h3 className="font-serif text-2xl text-primary">Vision Collages</h3>
-              <p className="text-muted leading-relaxed">
-                Create organic, editorial-style collages for your year and each month. Drag, drop, and position images
-                freely to visualize your transformation.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-full bg-grape/20 flex items-center justify-center mb-4">
-                <svg className="w-6 h-6 text-grape" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"
-                  />
-                </svg>
-              </div>
-              <h3 className="font-serif text-2xl text-primary">Becoming Practices</h3>
-              <p className="text-muted leading-relaxed">
-                Track your baby steps without the pressure. No streaks, no percentages—just gentle visual feedback as
-                you build your practices.
-              </p>
-            </div>
-
-            <div className="space-y-3">
-              <div className="w-12 h-12 rounded-full bg-dusk/20 flex items-center justify-center mb-4">
-                <svg className="w-6 h-6 text-dusk" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                  <path
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    strokeWidth={2}
-                    d="M15.232 5.232l3.536 3.536m-2.036-5.036a2.5 2.5 0 113.536 3.536L6.5 21.036H3v-3.572L16.732 3.732z"
-                  />
-                </svg>
-              </div>
-              <h3 className="font-serif text-2xl text-primary">Monthly Reflections</h3>
-              <p className="text-muted leading-relaxed">
-                Define your becoming direction and reflect on your journey each month. Watch your year unfold in the
-                overview timeline.
-              </p>
-            </div>
-          </div>
-
-          {/* Closing */}
-          <div className="text-center mt-24 pt-12 border-t border-silver/20">
-            <p className="text-lg text-muted/80 max-w-2xl mx-auto leading-relaxed">
-              This is your space to become who you want to be in <CurrentYear />. No pressure, no gamification—just you, your
-              vision, and your baby steps forward.
-            </p>
-          </div>
-        </div>
-      </main>
-    </>
-  )
+ return <main className="becoming-surface min-h-screen">
+  <header className="flex items-center justify-between px-6 py-5 md:px-12">
+   <Link href="/" className="becoming-display text-4xl">becoming.</Link>
+   <Link href="/auth/login" className="underline underline-offset-4">Sign in</Link>
+  </header>
+  <section className="grid md:grid-cols-2 bg-[#163EAB] text-[#F7EBD8]">
+   <div className="flex flex-col justify-center items-start gap-6 p-8 md:p-16">
+    <p className="uppercase tracking-widest text-sm text-[#FFBF00]">The art of being alive.</p>
+    <h1 className="becoming-display text-5xl md:text-7xl">Oh, the things you might yet become.</h1>
+    <p className="max-w-md text-lg">A creative space for growth, learning, doing, and living a more intentional life.</p>
+    <Link href="/auth/sign-up" className="becoming-button">Begin anywhere <span aria-hidden="true">→</span></Link>
+    <Link href="#possibilities" className="underline underline-offset-4">Explore the possibilities</Link>
+   </div>
+   <div className="relative min-h-[340px] md:min-h-[560px] overflow-hidden bg-[#FFBF00] flex items-center justify-center p-8">
+    {/* Temporary architectural study; replace with approved clean artwork before release. */}
+    <svg viewBox="0 0 480 520" className="w-full max-w-lg" role="img" aria-label="An architectural study of an open teal doorway and ascending steps">
+     <rect width="480" height="520" fill="#FFBF00"/>
+     <path d="M55 520V190a185 185 0 0 1 370 0v330" fill="#F47B68"/>
+     <path d="M105 520V195a135 135 0 0 1 270 0v325" fill="#F7EBD8"/>
+     <path d="M145 520V205a95 95 0 0 1 190 0v315" fill="#006D73"/>
+     <path d="M175 520V210a65 65 0 0 1 130 0v310" fill="#B8DBE5"/>
+     <circle cx="260" cy="220" r="30" fill="#FFBF00"/>
+     <path d="M175 520V370l130-100v250" fill="#F7EBD8"/>
+     {Array.from({length:7},(_,i)=><path key={i} d={`M175 ${510-i*25}h130v-12H175z`} fill="#C9A77D"/>)}
+     <path d="M145 520V205l-65 45v270z" fill="#163EAB"/>
+     <path d="M335 520V205l65 45v270z" fill="#006D73"/>
+    </svg>
+   </div>
+  </section>
+  <section id="possibilities" className="grid grid-cols-2 md:grid-cols-5">
+   {features.map(([title,description,color])=><article key={title} style={{background:color}} className="p-6 md:p-8 min-h-40"><h2 className="becoming-display text-3xl">{title}</h2><p className="mt-3">{description}</p></article>)}
+  </section>
+  <footer className="bg-[#791D35] text-[#F7EBD8] p-10 md:p-16 text-center">
+   <p className="becoming-display text-3xl md:text-5xl max-w-3xl mx-auto">Of all the things you will ever create, your life is the great original.</p>
+  </footer>
+ </main>
 }
