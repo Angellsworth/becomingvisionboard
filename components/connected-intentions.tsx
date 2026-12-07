@@ -36,6 +36,7 @@ export function ConnectedIntentions({period,start}:{period:Period;start:string})
  const {data:{subscription}}=client.auth.onAuthStateChange((event)=>{if(event==="SIGNED_OUT"){setOwner("");setReady(false);setItems([]);setTitle("");setParent("");setEdit(null);setLinkId(null)}})
  return()=>{active=false;subscription.unsubscribe()}
  },[start,attempt])
+ useEffect(()=>{const changed=()=>setAttempt(n=>n+1);window.addEventListener("becoming:library-changed",changed);return()=>window.removeEventListener("becoming:library-changed",changed)},[])
  const rows=items.filter(i=>i.period===period&&i.period_start===start)
  const parents=items.filter(i=>eligible(i,period,start))
  async function mutate(action:"save"|"toggle"|"delete"|"link",item?:Intention){
@@ -61,7 +62,7 @@ export function ConnectedIntentions({period,start}:{period:Period;start:string})
  if(action==="link"){setLinkId(null);setParent("")}
  if(action==="save"){setTitle("");setParent("");setEdit(null)}
  }
- setStatus("Saved.")
+ setStatus(action==="save"?"Saved to My Intentions.":"Saved.");window.dispatchEvent(new Event("becoming:intentions-changed"))
  }catch{setStatus(action==="delete"?"Couldn't remove this intention. Unlink any smaller intentions first.":"Couldn't save. Your entry is still here; please try again.")}finally{setBusy(false)}
  }
  return <section className="rounded-2xl overflow-hidden border border-[#D6C9B4] bg-[#FFFCF5] shadow-sm">
@@ -83,6 +84,6 @@ export function ConnectedIntentions({period,start}:{period:Period;start:string})
  <label className="block font-medium">{edit?"Edit your intention":"Add an intention"}<input value={title} maxLength={300} required disabled={busy} onChange={e=>setTitle(e.target.value)} className="block w-full min-h-12 rounded-lg border border-[#9C8B72] p-3 mt-1 bg-white text-base" placeholder={hints[period]}/></label>
  <p className="text-xs text-[#103B80]">Start with what matters to you. You can connect it to a bigger dream after saving.</p>
  <div className="flex flex-wrap gap-3"><button className="becoming-button disabled:opacity-50" disabled={busy||!title.trim()}>{busy?"Saving…":edit?"Save intention":"Add intention"}</button>{edit&&<button type="button" className="underline min-h-11" disabled={busy} onClick={()=>{setEdit(null);setTitle("")}}>Cancel</button>}</div>
- </form><p role="status" className="text-sm">{status}</p><p className="text-xs">Private by default. No pressure, no streaks.</p></>}
+ </form><p role="status" className="text-sm">{status}</p><p className="text-xs">Private by default. No pressure, no streaks. <a href="/intentions" className="underline">Find all my intentions</a></p></>}
  </div></section>
 }
