@@ -175,13 +175,20 @@ function AnnualBoard({ year }: { year: number }) {
   if (!board) return <p role="status" className="p-12 text-center">{status}</p>
 
   return (
-    <div className="min-h-screen bg-gradient-to-b from-paper via-grape-soda/10 to-pacific-blue/15">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-12">
+    <div className="bg-[#F7EBD8] text-[#15233C]">
+      <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 py-8">
         {/* Header */}
-        <div className="text-center mb-6 sm:mb-12 space-y-4">
-          <h1 className="font-serif text-4xl sm:text-7xl md:text-8xl font-light tracking-wide text-ink">
-            BECOMING {year}
-          </h1>
+        <div className="overflow-hidden rounded-t-[2rem] bg-[#103B80] text-[#F7EBD8]">
+          <div className="grid md:grid-cols-[55%_45%]">
+            <div className="flex flex-col justify-center p-7 sm:p-12 gap-4">
+              <p className="text-xs font-semibold tracking-[.2em] uppercase text-[#FFBF00]">The big beautiful picture · {year}</p>
+              <h2 className="becoming-display italic text-5xl sm:text-7xl">Imagine your life.</h2>
+              <p className="font-serif text-xl sm:text-2xl">A little room for everything you might become.</p>
+            </div>
+            <img src="/becoming-hero.webp" alt="" className="w-full h-44 md:h-full md:max-h-80 object-cover"/>
+          </div>
+          <div className="px-5 pb-5 pt-3 text-center">
+          <p className="text-xs uppercase tracking-widest text-[#FFBF00] mb-2">Your theme for {year}</p>
           {editingTheme ? (
             <input
               type="text"
@@ -189,20 +196,19 @@ function AnnualBoard({ year }: { year: number }) {
               onChange={(e) => setAnnualTheme(e.target.value)}
               onBlur={() => setEditingTheme(false)}
               onKeyDown={(e) => e.key === "Enter" && setEditingTheme(false)}
-              className="w-full text-center font-serif text-2xl sm:text-3xl font-light text-dusk-blue bg-transparent border-b-2 border-silver focus:border-pacific-blue outline-none px-4 py-3 min-h-11 max-w-md mx-auto"
+              className="w-full text-center font-serif text-2xl sm:text-3xl text-[#F7EBD8] bg-transparent border-b-2 border-[#FFBF00] focus-visible:outline focus-visible:outline-2 outline-offset-4 px-4 py-3 min-h-11 max-w-md mx-auto"
               autoFocus
             />
           ) : (
-            <p
-              onClick={() => setEditingTheme(true)}
-              className="font-serif text-2xl sm:text-3xl font-light text-grape-soda cursor-pointer hover:text-dusk-blue transition-colors"
-            >
-              {annualTheme}
-            </p>
+            <button type="button" onClick={() => setEditingTheme(true)} className="font-serif italic text-2xl sm:text-3xl text-[#F7EBD8] min-h-11 hover:text-[#FFBF00] focus-visible:outline focus-visible:outline-2">
+              {annualTheme || "Give your year a theme"}
+            </button>
           )}
+          </div>
         </div>
-
-        <div className="mb-4 text-center text-sm" role="status">{uploadStatus || status} {dirty && <button onClick={retry} className="underline">Retry save</button>}</div>
+        <div className="rounded-b-[2rem] bg-[#FFFCF5] border border-[#D6C9B4] p-3 sm:p-6 shadow-sm">
+        <h3 className="becoming-display text-3xl sm:text-4xl text-[#103B80] text-center mb-3">My annual vision board</h3>
+        <div className="mb-4 text-center text-sm text-[#006D73]" role="status">{uploadStatus || status} {dirty && <button onClick={retry} className="underline">Retry save</button>}</div>
         <div className="text-center mb-4"><button className="text-sm underline" onClick={() => { try { const count = downloadLegacyBackup(); setUploadStatus(count ? "Backup downloaded. Keep it private." : "No older browser entries found.") } catch { setUploadStatus("Could not export browser backup.") } }}>Download older browser data backup</button></div>
         {!editing && images.some(isLegacyImage) && <div className="text-center mb-4"><button disabled={dirty || uploading.current} className="underline text-sm" onClick={convertOlderImages}>Move older images to private storage</button></div>}
         <LegacyRestore />
@@ -213,11 +219,11 @@ function AnnualBoard({ year }: { year: number }) {
         <button className="underline" onClick={()=>{if(window.confirm("Discard the recovered draft?"))recovery.clear()}}>Discard draft</button>
       </div>}
       <div className="flex flex-wrap justify-center gap-3 my-4 text-sm">
-        {!editing ? <button disabled={dirty||!!recovery.recovery||uploading.current} className="rounded-md bg-dusk-blue text-white px-4 py-2" onClick={()=>{if(!uploading.current){setDraft(savedImages.map(i=>({...i})));setSelected(null)}}}>Edit Vision Board</button> : <>
-          <button disabled={uploading.current} className="rounded-md border px-4 py-2" onClick={()=>{if(!uploading.current){recovery.clear();setDraft(null);setSelected(null)}}}>Cancel</button>
-          <button disabled={uploading.current} className="rounded-md bg-dusk-blue text-white px-4 py-2" onClick={()=>{if(draft&&!uploading.current){persistImages(()=>draft);setDraft(null);setSelected(null)}}}>Save arrangement</button>
-          <button type="button" disabled={!history.current.length||uploading.current} className="min-h-11 px-3 disabled:opacity-40" onClick={undo}>Undo</button>
-          <button type="button" disabled={!future.current.length||uploading.current} className="min-h-11 px-3 disabled:opacity-40" onClick={redo}>Redo</button>
+        {!editing ? <button disabled={dirty||!!recovery.recovery||uploading.current} className="becoming-button min-h-11 px-5 py-2 disabled:opacity-50" onClick={()=>{if(!uploading.current){setDraft(savedImages.map(i=>({...i})));setSelected(null)}}}>Edit board</button> : <>
+          <button disabled={uploading.current} className="rounded-full border border-[#103B80]/30 text-[#103B80] min-h-11 px-4 py-2 disabled:opacity-50" onClick={()=>{if(!uploading.current){recovery.clear();setDraft(null);setSelected(null)}}}>Cancel</button>
+          <button disabled={uploading.current} className="becoming-button min-h-11 px-5 py-2 disabled:opacity-50" onClick={()=>{if(draft&&!uploading.current){persistImages(()=>draft);setDraft(null);setSelected(null)}}}>Save &amp; done</button>
+          <button type="button" disabled={!history.current.length||uploading.current} className="min-h-11 px-3 rounded-full border border-[#103B80]/25 text-[#103B80] disabled:opacity-40" onClick={undo}>Undo</button>
+          <button type="button" disabled={!future.current.length||uploading.current} className="min-h-11 px-3 rounded-full border border-[#103B80]/25 text-[#103B80] disabled:opacity-40" onClick={redo}>Redo</button>
           {selected&&<>
             <button className="min-h-11 px-2" onClick={()=>setImages(prev=>prev.map(i=>i.id===selected?{...i,zIndex:Math.max(0,...prev.map(p=>p.zIndex))+1}:i))}>Bring forward</button>
             <button className="min-h-11 px-2" onClick={()=>setImages(prev=>prev.map(i=>i.id===selected?{...i,zIndex:Math.min(0,...prev.map(p=>p.zIndex))-1}:i))}>Send backward</button>
@@ -236,21 +242,21 @@ function AnnualBoard({ year }: { year: number }) {
             "relative w-full aspect-[16/10] rounded-lg overflow-hidden transition-all",
             isDragging
               ? "bg-pacific-blue/20 border-2 border-dashed border-dusk-blue"
-              : "bg-gradient-to-br from-grape-soda/10 via-paper to-pacific-blue/10 border border-silver/30",
+              : "bg-[#F7EBD8] border border-[#D6C9B4] shadow-inner",
           )}
         >
           {images.length === 0 && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 sm:gap-6 text-dusk-blue/70">
-              <Upload className="w-8 h-8 sm:w-12 sm:h-12" />
+            <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 sm:gap-4 text-[#103B80] px-3">
+              <img src="/becoming-mobile.webp" alt="" className="hidden sm:block w-28 h-24 rounded-t-full object-cover"/>
               <div className="text-center space-y-2">
-                <p className="font-serif text-2xl">Add your inspiration</p>
-                <p className="text-sm">Choose photos from your device</p>
+                <p className="font-serif text-2xl">Well, hello, possibility.</p>
+                <p className="text-sm">Gather the things that make you curious.</p>
               </div>
               <button
                 onClick={() => {if(!editing){if(!recovery.recovery&&!dirty){setDraft(savedImages.map(i=>({...i})));setSelected(null)}} else fileInputRef.current?.click()}}
-                className="px-6 py-3 bg-dusk-blue text-white rounded-md hover:bg-pacific-blue transition-colors font-medium"
+                className="becoming-button text-sm min-h-11"
               >
-                Choose Images
+                Add a little inspiration
               </button>
             </div>
           )}
@@ -278,12 +284,12 @@ function AnnualBoard({ year }: { year: number }) {
           />
         </div>
 
-        {/* Add More Images Button */}
+        {/* Add photos Button */}
         {editing && images.length > 0 && (
           <div className="mt-6 flex justify-center">
             <button
               onClick={() => fileInputRef.current?.click()}
-              className="flex items-center gap-2 px-6 py-3 bg-dusk-blue text-white rounded-md hover:bg-pacific-blue transition-colors font-medium"
+              className="becoming-button flex items-center gap-2"
             >
               <Upload className="w-4 h-4" />
               Add More Images
@@ -292,9 +298,10 @@ function AnnualBoard({ year }: { year: number }) {
         )}
 
         {/* Instructions */}
-        <div className="mt-12 text-center text-grape-soda text-sm space-y-2">
-          <p>Create your visual vision for the year ahead</p>
+        <div className="mt-6 text-center text-[#791D35] text-sm space-y-2">
+          <p>Of all the things you will create, your life is the great original.</p>
           <p className="text-xs">Edit your board to move, rotate or resize photos.</p>
+        </div>
         </div>
       </div>
     </div>
