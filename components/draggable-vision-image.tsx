@@ -12,21 +12,26 @@ export function clampPosition(image:VisionImage,x:number,y:number) {
 }
 export function DraggableVisionImage({image,editing,selected,onSelect,onChange}:{image:VisionImage;editing:boolean;selected:boolean;onSelect:()=>void;onChange:(patch:Partial<VisionImage>)=>void}) {
  const {src,failed}=useVisionImage(image.url,image.storagePath)
+ const [crop,setCrop]=useState(false)
  const [preview,setPreview]=useState<Partial<VisionImage>|null>(null)
  const drag=useRef<{id:number;mode:string;px:number;py:number;cx:number;cy:number;w:number;h:number;initial:VisionImage}|null>(null)
  function start(e:PointerEvent<HTMLDivElement>) {
-   if(!editing||!e.isPrimary||e.button!==0)return
+   if(!editing||!e.isPrimary||e.button!==0||(e.target as HTMLElement).closest("button,input,label,fieldset"))return
    const parent=e.currentTarget.parentElement
    if(!parent||!parent.clientWidth||!parent.clientHeight)return
    const rect=e.currentTarget.getBoundingClientRect()
    onSelect()
    e.currentTarget.setPointerCapture(e.pointerId)
-   drag.current={id:e.pointerId,mode:(e.target as HTMLElement).dataset.handle||"move",px:e.clientX,py:e.clientY,cx:rect.left+rect.width/2,cy:rect.top+rect.height/2,w:parent.clientWidth,h:parent.clientHeight,initial:image}
+   drag.current={id:e.pointerId,mode:(e.target as HTMLElement).dataset.handle||(crop&&selected?"crop":"move"),px:e.clientX,py:e.clientY,cx:rect.left+rect.width/2,cy:rect.top+rect.height/2,w:parent.clientWidth,h:parent.clientHeight,initial:image}
  }
  function calculate(e:PointerEvent<HTMLDivElement>) {
    const d=drag.current
    if(!d||d.id!==e.pointerId)return null
    const i=d.initial,dx=e.clientX-d.px,dy=e.clientY-d.py
+   if(d.mode==="crop"){
+     const a=i.rotation*Math.PI/180
+     return {focusX:Math.max(0,Math.min(100,(i.focusX??50)-(dx*Math.cos(a)+dy*Math.sin(a))*100/(i.width*d.w/100))),focusY:Math.max(0,Math.min(100,(i.focusY??50)-(-dx*Math.sin(a)+dy*Math.cos(a))*100/(i.height*d.h/100)))}
+   }
    if(d.mode==="rotate"){
      const a=Math.atan2(e.clientY-d.cy,e.clientX-d.cx)-Math.atan2(d.py-d.cy,d.px-d.cx)
      return {rotation:((i.rotation+a*180/Math.PI+540)%360)-180}
@@ -55,9 +60,9 @@ export function DraggableVisionImage({image,editing,selected,onSelect,onChange}:
    e.preventDefault();onSelect();onChange(clampPosition(image,image.x+o[0],image.y+o[1]))
  }
  const p={...image,...preview}
- return <div tabIndex={editing?0:undefined} onFocus={editing?onSelect:undefined} aria-label={editing?"Photo. Arrow keys move it.":undefined} className={"absolute select-none "+(editing?"touch-none cursor-move":"")} style={{left:p.x+"%",top:p.y+"%",width:p.width+"%",height:p.height+"%",transform:"rotate("+p.rotation+"deg)",zIndex:p.zIndex}} onPointerDown={start} onPointerMove={e=>{const next=calculate(e);if(next)setPreview(next)}} onPointerUp={e=>finish(e,true)} onPointerCancel={e=>finish(e,false)} onLostPointerCapture={e=>finish(e,false)} onKeyDown={keyboard}>
+ return <div tabIndex={editing?0:undefined} onFocus={editing?onSelect:undefined} aria-label={editing?"Photo. Arrow keys move it.":undefined} className={"absolute select-none "+(editing?"touch-none cursor-move":"")} style={{left:p.x+"%",top:p.y+"%",width:p.width+"%",height:p.height+"%",transform:"rotate("+p.rotation+"deg)",zIndex:editing&&selected?100000:p.zIndex}} onDoubleClick={()=>{if(editing&&selected)setCrop(true)}} onPointerDown={start} onPointerMove={e=>{const next=calculate(e);if(next)setPreview(next)}} onPointerUp={e=>finish(e,true)} onPointerCancel={e=>finish(e,false)} onLostPointerCapture={e=>finish(e,false)} onKeyDown={keyboard}>
  <div className="w-full h-full overflow-hidden rounded-sm shadow-lg bg-white/80 pointer-events-none"><img src={src||"/placeholder.svg"} alt={failed?"Image unavailable":"Vision board photo"} draggable={false} className="w-full h-full" style={{objectFit:p.fit==="contain"?"contain":"cover",objectPosition:`${p.focusX??50}% ${p.focusY??50}%`,transform:`scale(${p.zoom??1})`,transformOrigin:`${p.focusX??50}% ${p.focusY??50}%`}}/></div>
- {editing&&selected&&<><div className="absolute inset-0 border-2 border-dusk-blue pointer-events-none"/><div data-handle="rotate" title="Drag to rotate" className="absolute top-0 left-1/2 -translate-x-1/2 w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-white border-2 border-dusk-blue cursor-grab flex items-center justify-center"><RotateCw className="w-4 h-4 pointer-events-none"/></div><div data-handle="resize" title="Drag to resize" className="absolute bottom-0 right-0 w-11 h-11 sm:w-7 sm:h-7 bg-white border-2 border-dusk-blue cursor-nwse-resize"/></>}
+ {editing&&selected&&<><div className="absolute left-1/2 bottom-full mb-2 -translate-x-1/2 flex gap-1 rounded-lg bg-[#103B80] text-white p-1 shadow-lg whitespace-nowrap" style={{transform:`translateX(-50%) rotate(${-p.rotation}deg)`}} onDoubleClick={e=>e.stopPropagation()}>{[["Crop",()=>setCrop(v=>!v)],["Fit",()=>onChange({fit:"contain",zoom:1,focusX:50,focusY:50})],["Fill",()=>onChange({fit:"cover",zoom:1,focusX:50,focusY:50})],["−",()=>onChange({zoom:Math.max(1,(image.zoom??1)-.1)})],["+",()=>onChange({zoom:Math.min(3,(image.zoom??1)+.1)})],["Reset",()=>onChange({fit:"cover",zoom:1,focusX:50,focusY:50})]].map(([label,action])=><button key={String(label)} type="button" className="min-h-11 px-2 text-xs rounded hover:bg-white/20" onClick={action as ()=>void}>{label==="Crop"&&crop?"Done":String(label)}</button>)}</div><div className="absolute inset-0 border-2 border-dusk-blue pointer-events-none"/><div data-handle="rotate" title="Drag to rotate" className="absolute top-0 left-1/2 -translate-x-1/2 w-11 h-11 sm:w-8 sm:h-8 rounded-full bg-white border-2 border-dusk-blue cursor-grab flex items-center justify-center"><RotateCw className="w-4 h-4 pointer-events-none"/></div><div data-handle="resize" title="Drag to resize" className="absolute bottom-0 right-0 w-11 h-11 sm:w-7 sm:h-7 bg-white border-2 border-dusk-blue cursor-nwse-resize"/></>}
  </div>
 }
 
