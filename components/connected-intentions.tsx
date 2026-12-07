@@ -1,4 +1,5 @@
 "use client"
+import {IntentionInvitations} from "./intention-invitations"
 import {useEffect,useState} from "react"
 import {createClient} from "@/lib/supabase/client"
 type Period="year"|"month"|"week"|"day"
@@ -73,14 +74,15 @@ export function ConnectedIntentions({period,start}:{period:Period;start:string})
  {rows.map(i=><div key={i.id} className="rounded-xl border border-[#D6C9B4] p-3 space-y-2">
  <label className="flex items-start gap-3 min-h-11"><input type="checkbox" className="mt-1 h-5 w-5 accent-[#006D73]" checked={i.completed} disabled={busy} onChange={()=>void mutate("toggle",i)}/><span className={i.completed?"line-through opacity-70":""}>{i.title}</span></label>
  {i.parent_id&&<p className="text-xs text-[#006D73]">Part of: {items.find(p=>p.id===i.parent_id)?.title??"A broader intention"}</p>}
- <p className="text-xs text-[#103B80]">Private intention</p>
+ <p className="text-xs text-[#103B80]">Your intention · only shared by invitation</p>
  <div className="flex flex-wrap gap-x-4 text-sm"><button type="button" className="underline min-h-11" disabled={busy} onClick={()=>{setEdit(i.id);setTitle(i.title);setLinkId(null);setParent("")}}>Edit intention</button>{period!=="year"&&<button type="button" className="underline min-h-11" disabled={busy} onClick={()=>{setLinkId(linkId===i.id?null:i.id);setParent(i.parent_id??"")}}>{i.parent_id?"Change connection":"Connect to a bigger dream"}</button>}<button type="button" className="underline min-h-11" disabled={busy} onClick={()=>{if(window.confirm("Remove this intention?"))void mutate("delete",i)}}>Remove</button></div>
  {linkId===i.id&&<div className="rounded-lg bg-[#F7EBD8] p-3 space-y-2"><p className="font-medium text-sm">Is this part of another intention?</p><p className="text-xs">This connects your own intentions. It does not invite anyone.</p><label className="block text-sm">Choose a bigger intention<select className="block w-full min-h-12 rounded-lg border border-[#9C8B72] bg-white p-2 mt-1" value={parent} disabled={busy} onChange={e=>setParent(e.target.value)}><option value="">Keep it independent</option>{parents.map(p=><option key={p.id} value={p.id}>{p.period} · {p.title}</option>)}{i.parent_id&&!parents.some(p=>p.id===i.parent_id)&&<option value={i.parent_id}>Keep current connection</option>}</select></label><div className="flex flex-wrap gap-3"><button type="button" className="becoming-button disabled:opacity-50" disabled={busy} onClick={()=>void mutate("link",i)}>Save connection</button><button type="button" className="underline min-h-11" disabled={busy} onClick={()=>{setLinkId(null);setParent("")}}>Cancel</button></div></div>}
+ <IntentionInvitations id={i.id} owner={owner}/>
  </div>)}
  <form className="space-y-3" onSubmit={e=>{e.preventDefault();void mutate("save")}}>
  <label className="block font-medium">{edit?"Edit your intention":"Add an intention"}<input value={title} maxLength={300} required disabled={busy} onChange={e=>setTitle(e.target.value)} className="block w-full min-h-12 rounded-lg border border-[#9C8B72] p-3 mt-1 bg-white text-base" placeholder={hints[period]}/></label>
  <p className="text-xs text-[#103B80]">Start with what matters to you. You can connect it to a bigger dream after saving.</p>
  <div className="flex flex-wrap gap-3"><button className="becoming-button disabled:opacity-50" disabled={busy||!title.trim()}>{busy?"Saving…":edit?"Save intention":"Add intention"}</button>{edit&&<button type="button" className="underline min-h-11" disabled={busy} onClick={()=>{setEdit(null);setTitle("")}}>Cancel</button>}</div>
- </form><p role="status" className="text-sm">{status}</p><p className="text-xs">Private to you. No pressure, no streaks.</p></>}
+ </form><p role="status" className="text-sm">{status}</p><p className="text-xs">Private by default. No pressure, no streaks.</p></>}
  </div></section>
 }
