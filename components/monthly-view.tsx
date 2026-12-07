@@ -1,4 +1,5 @@
 "use client"
+import { ConnectedIntentions } from "@/components/connected-intentions"
 import Link from "next/link"
 import { chapters } from "@/lib/becoming-chapters"
 import { LunarRhythm } from "./lunar-rhythm"
@@ -47,6 +48,7 @@ export function MonthlyView({ month }: MonthlyViewProps) {
           <BecomingDirection key={`${year}-${month}`} month={month} year={year} />
         </section>
 
+        <section className="mb-8"><ConnectedIntentions key={year+"-"+month} period="month" start={year+"-"+String(index+1).padStart(2,"0")+"-01"}/></section>
         {/* Becoming Practices */}
         <section className="mb-8">
           <BecomingPractices key={`${year}-${month}`} month={month} year={year} />
