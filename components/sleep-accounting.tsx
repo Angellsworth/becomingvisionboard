@@ -1,29 +1,22 @@
 "use client"
 import {useEffect,useRef,useState} from "react"
 import {createClient} from "@/lib/supabase/client"
-import {localDate,type BudgetDay,type TimedCommitment} from "@/lib/life-capacity"
+import {localDate,occurrence,type BudgetDay,type TimedCommitment} from "@/lib/life-capacity"
 type Night={night_ending:string;budget_minutes:number;actual_minutes:number}
 type Period="week"|"month"|"year"
 const duration=(m:number)=>Math.floor(Math.abs(m)/60)+"h "+Math.abs(m)%60+"m"
 const delta=(m:number)=>m===0?"On plan":duration(m)+(m<0?" below plan":" above plan")
 function plannedSleep(entries:TimedCommitment[],date:string,week:BudgetDay[]|null){
  const morning=new Date(date+"T12:00:00"),prior=new Date(morning);prior.setDate(prior.getDate()-1)
- const occupied=new Uint8Array(1440)
- // Attribute overnight sleep to its ending morning; same-day sleep is attributed to its own date.
+ const occupied=new Uint8Array(1440),evening=new Uint8Array(1440)
  for(const e of entries){if(e.category!=="sleep")continue
- const overnight=e.end_minute<e.start_minute,origin=overnight?prior:morning
- if(!e.weekdays.includes((origin.getDay()+6)%7)||e.effective_from>localDate(origin))continue
- const start=overnight?e.start_minute-1440:e.start_minute,end=e.end_minute
- // Night-relative intervals can span two civil days; merge separately below.
- if(!overnight)for(let m=start;m<end;m++)occupied[m]=1
- }
- const evening=new Uint8Array(1440)
- for(const e of entries){if(e.category!=="sleep"||e.end_minute>=e.start_minute||!e.weekdays.includes((prior.getDay()+6)%7)||e.effective_from>localDate(prior))continue
- for(let m=e.start_minute;m<1440;m++)evening[m]=1
- for(let m=0;m<e.end_minute;m++)occupied[m]=1
+ const current=occurrence(e,morning),previous=occurrence(e,prior)
+ if(current&&current.end_minute>current.start_minute)for(let m=current.start_minute;m<current.end_minute;m++)occupied[m]=1
+ if(previous&&previous.end_minute<previous.start_minute){for(let m=previous.start_minute;m<1440;m++)evening[m]=1;for(let m=0;m<previous.end_minute;m++)occupied[m]=1}
  }
  const timed=occupied.reduce((a,v)=>a+v,0)+evening.reduce((a,v)=>a+v,0)
- const estimate=week?.[(morning.getDay()+6)%7]?.sleep??0
+ const changed=entries.some(e=>e.becoming_commitment_exceptions?.some(v=>v.occurrence_date===date||v.occurrence_date===localDate(prior)))
+ const estimate=changed?0:week?.[(morning.getDay()+6)%7]?.sleep??0
  return Math.min(1440,Math.max(timed,estimate))
 }
 export function SleepAccounting(){
@@ -33,7 +26,7 @@ export function SleepAccounting(){
  const generation=useRef(0),account=useRef(""),lock=useRef(false)
  useEffect(()=>{const client=createClient(),g=++generation.current,now=localDate(new Date());setToday(now);setDate(now);setReady(false);setOwner("");setRows([]);setEntries([]);setWeek(null);setBudget("");setActual("");setStatus("Opening your sleep rhythm…")
  async function load(){try{const {data:{user},error}=await client.auth.getUser();if(error||!user)throw Error();if(g!==generation.current)return;account.current=user.id
- const [rhythm,calendar,first]=await Promise.all([client.from("becoming_weekly_rhythm").select("week").eq("user_id",user.id).maybeSingle(),client.from("becoming_commitments").select("id,title,category,weekdays,start_minute,end_minute,effective_from,fixed").eq("user_id",user.id).eq("category","sleep"),client.from("becoming_sleep_log").select("night_ending,budget_minutes,actual_minutes").eq("user_id",user.id).order("night_ending",{ascending:false}).range(0,499)])
+ const [rhythm,calendar,first]=await Promise.all([client.from("becoming_weekly_rhythm").select("week").eq("user_id",user.id).maybeSingle(),client.from("becoming_commitments").select("id,title,category,weekdays,start_minute,end_minute,effective_from,fixed,becoming_commitment_exceptions(occurrence_date,skipped,start_minute,end_minute)").eq("user_id",user.id).eq("category","sleep"),client.from("becoming_sleep_log").select("night_ending,budget_minutes,actual_minutes").eq("user_id",user.id).order("night_ending",{ascending:false}).range(0,499)])
  if(first.error)throw first.error;const all=(first.data??[]) as Night[];let count=all.length;while(count>0&&count%500===0){const page=await client.from("becoming_sleep_log").select("night_ending,budget_minutes,actual_minutes").eq("user_id",user.id).order("night_ending",{ascending:false}).range(count,count+499);if(page.error)throw page.error;all.push(...(page.data as Night[]));if(page.data.length<500)break;count=all.length}
  if(g!==generation.current)return;setOwner(user.id);setRows(all);setEntries(calendar.error?[]:calendar.data as TimedCommitment[]);setWeek(rhythm.error?null:rhythm.data?.week as BudgetDay[]??null);setReady(true);setStatus(calendar.error||rhythm.error?"Some plan information is unavailable. Enter your intended sleep duration manually.":"")
  }catch{if(g===generation.current)setStatus("Sleep records are unavailable. Apply migration 011, then retry.")}}
