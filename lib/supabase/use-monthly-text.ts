@@ -17,6 +17,7 @@ export function useMonthlyText(year: number, month: string, field: "direction" |
   const confirmed = useRef<string|null>(null)
   const revision = useRef(0)
   const mounted = useRef(false)
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null)
   useEffect(() => {
     let active = true
     mounted.current = true
@@ -60,6 +61,7 @@ export function useMonthlyText(year: number, month: string, field: "direction" |
     return () => { active = false; mounted.current = false; owner.current = null }
   }, [year, month, number, field])
   const save = useCallback((next: string) => {
+    if (timer.current !== null) { clearTimeout(timer.current); timer.current = null }
     const userId = owner.current
     if (!userId) return
     const key = userId + ":" + year + ":" + number + ":" + field
@@ -99,7 +101,18 @@ export function useMonthlyText(year: number, month: string, field: "direction" |
     current.current = next
     setValue(next)
     setLegacy(null)
-    save(next)
+    const key = owner.current + ":" + year + ":" + number + ":" + field
+    ++revision.current
+    setDirty(true)
+    setStatus("Saving…")
+    try { localStorage.setItem("becoming-text:"+key, JSON.stringify({base:confirmed.current,next})) } catch { setStatus("Saving… local backup unavailable.") }
+    if (timer.current !== null) clearTimeout(timer.current)
+    timer.current = setTimeout(() => save(current.current), 600)
+  }, [save, year, number, field])
+  useEffect(() => {
+    return () => {
+      if (timer.current !== null) { clearTimeout(timer.current); timer.current = null }
+    }
   }, [save])
   useEffect(()=>{
     if(!dirty||!status.startsWith("Not saved"))return
