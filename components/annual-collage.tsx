@@ -48,7 +48,41 @@ function AnnualBoard({ year }: { year: number }) {
   useEffect(()=>{
     if(status==="Saved"&&!dirty&&!editing)recovery.clear()
   },[status,dirty,editing])
-  const setImages=(update:(prev:CollageImage[])=>CollageImage[])=>setDraft(prev=>prev===null?prev:update(prev))
+  const history=useRef<CollageImage[][]>([])
+  const future=useRef<CollageImage[][]>([])
+  const draftRef=useRef(draft)
+  draftRef.current=draft
+  useEffect(()=>{if(!editing){history.current=[];future.current=[]}},[editing])
+  const setImages=(update:(prev:CollageImage[])=>CollageImage[])=>{
+    const prev=draftRef.current
+    if(prev===null)return
+    const next=update(prev)
+    history.current=[...history.current.slice(-49),prev]
+    future.current=[]
+    draftRef.current=next
+    setDraft(next)
+  }
+  const undo=()=>{
+    const prev=history.current.pop(),now=draftRef.current
+    if(!prev||!now)return
+    future.current.push(now);draftRef.current=prev;setDraft(prev);setSelected(null)
+  }
+  const redo=()=>{
+    const next=future.current.pop(),now=draftRef.current
+    if(!next||!now)return
+    history.current.push(now);draftRef.current=next;setDraft(next);setSelected(null)
+  }
+  useEffect(()=>{
+    if(!editing)return
+    const key=(e:KeyboardEvent)=>{
+      if((e.target as HTMLElement)?.closest("input,textarea,[contenteditable=true]"))return
+      if(!(e.metaKey||e.ctrlKey))return
+      if(e.key.toLowerCase()==="z"){e.preventDefault();if(e.shiftKey)redo();else undo()}
+      else if(e.key.toLowerCase()==="y"){e.preventDefault();redo()}
+    }
+    window.addEventListener("keydown",key)
+    return ()=>window.removeEventListener("keydown",key)
+  },[editing])
   useEffect(()=>{
     if(!editing)return
     const warn=(e:BeforeUnloadEvent)=>{e.preventDefault();e.returnValue=""}
@@ -182,6 +216,8 @@ function AnnualBoard({ year }: { year: number }) {
         {!editing ? <button disabled={dirty||!!recovery.recovery||uploading.current} className="rounded-md bg-dusk-blue text-white px-4 py-2" onClick={()=>{if(!uploading.current){setDraft(savedImages.map(i=>({...i})));setSelected(null)}}}>Edit Vision Board</button> : <>
           <button disabled={uploading.current} className="rounded-md border px-4 py-2" onClick={()=>{if(!uploading.current){recovery.clear();setDraft(null);setSelected(null)}}}>Cancel</button>
           <button disabled={uploading.current} className="rounded-md bg-dusk-blue text-white px-4 py-2" onClick={()=>{if(draft&&!uploading.current){persistImages(()=>draft);setDraft(null);setSelected(null)}}}>Save arrangement</button>
+          <button type="button" disabled={!history.current.length||uploading.current} className="min-h-11 px-3 disabled:opacity-40" onClick={undo}>Undo</button>
+          <button type="button" disabled={!future.current.length||uploading.current} className="min-h-11 px-3 disabled:opacity-40" onClick={redo}>Redo</button>
           {selected&&<>
             <button className="min-h-11 px-2" onClick={()=>setImages(prev=>prev.map(i=>i.id===selected?{...i,zIndex:Math.max(0,...prev.map(p=>p.zIndex))+1}:i))}>Bring forward</button>
             <button className="min-h-11 px-2" onClick={()=>setImages(prev=>prev.map(i=>i.id===selected?{...i,zIndex:Math.min(0,...prev.map(p=>p.zIndex))-1}:i))}>Send backward</button>
