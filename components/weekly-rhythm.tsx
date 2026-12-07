@@ -1,5 +1,6 @@
 "use client"
 import {useEffect,useRef,useState} from "react"
+import {loadCommitments} from "@/lib/load-commitments"
 import {createClient} from "@/lib/supabase/client"
 import {reconcileDay,weekDates,type TimedCommitment} from "@/lib/life-capacity"
 import {Coffee,Clock,ShieldCheck} from "lucide-react"
@@ -94,7 +95,7 @@ export function WeeklyRhythm(){
  useEffect(()=>{
  setTimed(null);setCalendarError(false);setDates(weekDates(new Date()));if(!owner||!ready)return
  let active=true,request=0
- async function refresh(){const seq=++request;try{const client=createClient();const {data,error}=await client.from("becoming_commitments").select("id,title,category,weekdays,start_minute,end_minute,effective_from,fixed,becoming_commitment_exceptions(occurrence_date,skipped,start_minute,end_minute)").eq("user_id",owner).order("id");if(error)throw error;if(active&&seq===request){setTimed(data as TimedCommitment[]);setCalendarError(false)}}catch{if(active&&seq===request){setTimed(null);setCalendarError(true)}}}
+ async function refresh(){const seq=++request;try{const client=createClient();const result=await loadCommitments(client,owner);if(!result.exceptionReady)throw Error("Calendar exceptions unavailable");if(active&&seq===request){setTimed(result.entries);setCalendarError(false)}}catch{if(active&&seq===request){setTimed(null);setCalendarError(true)}}}
  void refresh();window.addEventListener("becoming:commitments-changed",refresh);window.addEventListener("focus",refresh)
  return()=>{active=false;window.removeEventListener("becoming:commitments-changed",refresh);window.removeEventListener("focus",refresh)}
  },[owner,ready])
