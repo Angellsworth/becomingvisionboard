@@ -156,7 +156,8 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
         </>}
       </div>
       <div
-        onDragOver={handleDragOver}
+        onPointerDown={e=>{if(e.target===e.currentTarget)setSelected(null)}}
+          onDragOver={handleDragOver}
         onDragLeave={handleDragLeave}
         onDrop={handleDrop}
         className={cn(
