@@ -54,3 +54,9 @@ Landing preview route /landing-preview committed in 773d583742374f23d450bd62c4a1
 - Approved artwork ZIP uploaded on design branch; build extraction added in 03ee9442850ff3894b66dc5636fbc52eedc98a60. Landing reconstructed in 6b0d90f536bb679fdc1483989029fd9e80d8c87e; user approved appearance. Build extraction portability and full responsive/accessibility checks pending.
 - Today updated in 3fbc5fae02b27627e4ab5c943e5c28893a9c1ffc: approved artwork reused temporarily, real current-month links, weekday prompts, existing annual board retained. Distinct Today artwork and daily goal actions pending. No data schema changes.
 - PR #3 draft; main untouched. Next: verify preview and fix selected-year persistence and reflection saving before expanding personal features.
+
+## December 6 — verified foundation and Studio requirements
+- User verified existing-account login, annual board access, selected 2027 surviving refresh, and reflection save surviving refresh after installing migration 005. Preview branch environment names corrected. Production unchanged.
+- Retry visibility fixed and writing debounce implemented; rapid typing, navigation and offline recovery still require testing.
+- Photo framing controls implemented in annual and monthly editors; optional fit, zoom and focus metadata preserve existing appearance. Build and persistence testing pending; verify migration 004 before board save tests.
+- User explicitly requires Canva-like editing: free movement, arbitrary planar tilt/rotation, resize, and exact arrangement persistence. Preserve originals and existing layouts. Add independent frame dimensions, direct photo pan/zoom, touch gestures, undo/redo, alignment guides and snapping, text/quotes/decorative elements as subsequent Studio improvements. Test desktop and mobile before marking complete. Keep explicit Save/Cancel and confirmed save status.
