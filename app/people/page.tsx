@@ -18,11 +18,13 @@ export default function PeoplePage(){
    setRows([]);setReady(false);setStatus("Opening your shared journeys…")
    try{
     const {data:{user},error}=await client.auth.getUser()
-    if(error||!user)throw Error("Sign in required")
+    if(error)throw error
+    if(!user){if(active&&g===generation.current){setOwner("");setStatus("Sign in to see your shared journeys.")};return}
+    if(active&&g===generation.current)setOwner(user.id)
     const {data,error:err}=await client.rpc("becoming_shared_intentions")
     if(err)throw err
     if(active&&g===generation.current){setOwner(user.id);setRows(data??[]);setReady(true);setStatus("")}
-   }catch{if(active&&g===generation.current){setOwner("");setStatus("Shared journeys are not available yet. Try again or sign in.")}}
+   }catch{if(active&&g===generation.current){setStatus("Shared journeys could not load. The invitation system may not be activated yet. Try Refresh.")}}
   }
   void load()
   const {data:{subscription}}=client.auth.onAuthStateChange((event)=>{
@@ -56,7 +58,7 @@ export default function PeoplePage(){
  <p role="status" className="text-sm">{status}</p>
  {ready&&rows.length===0&&<div className="rounded-2xl overflow-hidden border border-[#D6C9B4] bg-[#FFFCF5] grid md:grid-cols-[40%_60%]"><img src="/chapter-february.webp" alt="" className="w-full h-48 md:h-full object-cover"/><div className="p-6 sm:p-9 space-y-4"><Users aria-hidden="true" className="text-[#006D73]"/><h3 className="becoming-display italic text-3xl">Room for a little company.</h3><p>Accepted invitations will appear here. To invite someone yourself, open one of your saved intentions and choose Invite someone.</p><Link href="/home#my-year" className="becoming-button">Open my intentions</Link></div></div>}
  {ready&&rows.length>0&&<div className="grid md:grid-cols-2 gap-4">{rows.map(row=><article key={row.invitation_id} className="rounded-2xl border border-[#D6C9B4] bg-[#FFFCF5] overflow-hidden"><div className="bg-[#E8BBD5] text-[#791D35] px-5 py-4 flex items-center gap-2"><Heart size={18} aria-hidden="true"/><p className="text-xs uppercase tracking-widest">Shared intention</p></div><div className="p-5 space-y-3"><h3 className="becoming-display text-3xl">{row.title}</h3><p className="text-sm">{row.period==="year"?"Year":row.period==="month"?"Month":row.period==="week"?"Week of":"Day"} · {row.period_start}</p><p className="text-sm text-[#006D73]">{row.completed?"Completed by the owner":"A journey in progress"}</p><button disabled={!!busy} className="underline min-h-11 text-sm" onClick={()=>void leave(row.invitation_id)}>{busy===row.invitation_id?"Leaving…":"Leave shared intention"}</button></div></article>)}</div>}
- {!ready&&<Link href="/auth/login" className="text-[#103B80] underline">Sign in to Becoming</Link>}
+ {!ready&&!owner&&status==="Sign in to see your shared journeys."&&<Link href="/auth/login" className="text-[#103B80] underline">Sign in to Becoming</Link>}
  <aside className="rounded-xl bg-[#103B80] text-[#F7EBD8] p-5"><p className="font-serif italic text-2xl">A little privacy is a lovely thing.</p><p className="text-sm mt-2">Only the intentions you explicitly share become visible to people you invite. Your other dreams, photos and reflections belong to you.</p></aside>
  </section><StudioFooter/></main></>
 }
