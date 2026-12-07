@@ -10,8 +10,8 @@ Target: January 1, 2027. Target is conditional on readiness, not a guarantee. Up
 
 ## Dec 6–10 — Foundation
 - [ ] Preserve canonical artwork files and create optimized clean assets
-- [ ] Implement responsive public landing, auth links and accessible navigation
-- [ ] Implement authenticated Today shell reusing existing functionality
+- [x] Implement responsive public landing and auth links (user approved appearance; accessibility/runtime checks pending)
+- [x] Implement authenticated Today shell reusing existing functionality (runtime verification pending)
 - [ ] Reconcile repair branch, verify migrations, resolve reflection saves and selected-year persistence
 - [ ] Build and test mobile and desktop previews
 
@@ -49,3 +49,8 @@ Landing preview route /landing-preview committed in 773d583742374f23d450bd62c4a1
 - Public root route updated in ccfd461187efba4bfe5845131a0701bc53a65e1f; original artwork and verification outstanding.
 - Authenticated /home Today shell updated in ce526c3a506c530f91df0dc7b0362ae3ea840265; existing AnnualCollage retained, live local date, links to months and overview. Temporary sun icon, not final artwork. Daily actions and connected goals not implemented. Build and auth verification pending.
 - Next: align shared navigation and auth screens, then resolve repair blockers before release. Artwork remains outstanding.
+
+## December 6 — artwork and Today
+- Approved artwork ZIP uploaded on design branch; build extraction added in 03ee9442850ff3894b66dc5636fbc52eedc98a60. Landing reconstructed in 6b0d90f536bb679fdc1483989029fd9e80d8c87e; user approved appearance. Build extraction portability and full responsive/accessibility checks pending.
+- Today updated in 3fbc5fae02b27627e4ab5c943e5c28893a9c1ffc: approved artwork reused temporarily, real current-month links, weekday prompts, existing annual board retained. Distinct Today artwork and daily goal actions pending. No data schema changes.
+- PR #3 draft; main untouched. Next: verify preview and fix selected-year persistence and reflection saving before expanding personal features.
