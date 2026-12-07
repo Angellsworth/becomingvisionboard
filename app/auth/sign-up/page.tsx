@@ -39,15 +39,16 @@ export default function SignUpPage() {
 
     try {
       const supabase = createClient()
-      const { error } = await supabase.auth.signUp({
+      const { data, error } = await supabase.auth.signUp({
         email,
         password,
         options: {
+          data: { becoming_setup: "new" },
           emailRedirectTo: process.env.NEXT_PUBLIC_DEV_SUPABASE_REDIRECT_URL || `${window.location.origin}/home`,
         },
       })
       if (error) throw error
-      router.push("/auth/sign-up-success")
+      router.push(data.session ? "/welcome" : "/auth/sign-up-success")
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "An error occurred"
       setError(/fetch|network|supabase.*(url|key)|failed to connect/i.test(message) ? "We couldn’t connect to Becoming. Please try again shortly." : message)
