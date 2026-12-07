@@ -27,7 +27,7 @@ export default function LoginPage() {
     try {
       const supabase = createClient()
       const { error } = await supabase.auth.signInWithPassword({
-        email,
+        email: email.trim(),
         password,
       })
       if (error) throw error
@@ -35,7 +35,7 @@ export default function LoginPage() {
       router.refresh()
     } catch (error: unknown) {
       const message = error instanceof Error ? error.message : "An error occurred"
-      setError(/fetch|network|supabase.*(url|key)|failed to connect/i.test(message) ? "We couldn’t connect to Becoming. Please try again shortly." : message)
+      setError(/fetch|network|supabase.*(url|key)|failed to connect/i.test(message) ? "We couldn’t connect to Becoming. Please try again shortly." : /email not confirmed/i.test(message) ? "Your email still needs confirmation. Request another link below." : /invalid login credentials/i.test(message) ? "That email and password did not match. Check your details or reset your password." : "Unable to sign in. Check your details and try again.")
     } finally {
       setIsLoading(false)
     }
@@ -76,7 +76,7 @@ export default function LoginPage() {
                     className="min-h-12 bg-white/60 border-[#9C8B72] text-base focus-visible:ring-[#103B80]"
                   />
                 </div>
-                <Link href="/auth/forgot-password" className="text-sm underline text-[#103B80]">Forgot your password?</Link>
+                <div className="flex flex-wrap gap-3"><Link href="/auth/forgot-password" className="text-sm underline text-[#103B80]">Forgot your password?</Link><Link href="/auth/sign-up-success" className="text-sm underline text-[#103B80]">Resend confirmation email</Link></div>
                 {error && <p role="alert" className="text-sm text-[#A60D45]">{error}</p>}
                 <Button type="submit" className="w-full min-h-12 rounded-full bg-[#FFBF00] text-[#15233C] hover:bg-[#E9AD00] font-semibold" disabled={isLoading}>
                   {isLoading ? "Signing in..." : "Sign In"}
