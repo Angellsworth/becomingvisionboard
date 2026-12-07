@@ -166,9 +166,9 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
   if (!loadedImages) return <p role="status" className="text-center">{status}</p>
 
   return (
-    <div>
-      <h2 className="font-serif text-3xl font-light text-ink mb-6 text-center">Monthly Vision</h2>
-      <p role="status" className="text-center text-sm mb-4">{uploadStatus || status} {dirty && <button onClick={retry} className="underline">Retry save</button>}</p>
+    <div className="rounded-2xl bg-[#FFFCF5] border border-[#D6C9B4] p-3 sm:p-6 shadow-sm text-[#15233C]">
+      <h2 className="becoming-display text-3xl sm:text-4xl text-[#103B80] mb-3 text-center">This month’s vision</h2>
+      <p role="status" className="text-center text-sm mb-4 text-[#006D73]">{uploadStatus || status} {dirty && <button onClick={retry} className="underline">Retry save</button>}</p>
       {!editing && images.some(isLegacyImage) && <div className="text-center mb-4"><button disabled={dirty || uploading.current} className="underline text-sm" onClick={convertOlderImages}>Move older images to private storage</button></div>}
       {!editing && legacy && <div className="mb-4 text-sm text-center"><p>Older images were found on this browser. Import only if they belong to you.</p><button className="underline mr-4" onClick={importLegacy}>Import my images</button><button className="underline" onClick={dismissLegacy}>Not now</button></div>}
 
@@ -179,11 +179,11 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
         <button className="underline" onClick={()=>{if(window.confirm("Discard the recovered draft?"))recovery.clear()}}>Discard draft</button>
       </div>}
       <div className="flex flex-wrap justify-center gap-3 my-4 text-sm">
-        {!editing ? <button disabled={dirty||!!recovery.recovery||uploading.current} className="rounded-md bg-dusk-blue text-white px-4 py-3 min-h-11" onClick={()=>{if(!uploading.current){setDraft(savedImages.map(i=>({...i})));setSelected(null)}}}>Edit Vision Board</button> : <>
-          <button disabled={uploading.current} className="rounded-md border px-4 py-2" onClick={()=>{if(!uploading.current){recovery.clear();setDraft(null);setSelected(null)}}}>Cancel</button>
-          <button disabled={uploading.current} className="rounded-md bg-dusk-blue text-white px-4 py-2" onClick={()=>{if(draft&&!uploading.current){persistImages(()=>draft);setDraft(null);setSelected(null)}}}>Save arrangement</button>
-          <button type="button" disabled={!history.current.length||uploading.current} className="min-h-11 px-3 disabled:opacity-40" onClick={undo}>Undo</button>
-          <button type="button" disabled={!future.current.length||uploading.current} className="min-h-11 px-3 disabled:opacity-40" onClick={redo}>Redo</button>
+        {!editing ? <button disabled={dirty||!!recovery.recovery||uploading.current} className="becoming-button min-h-11 disabled:opacity-50" onClick={()=>{if(!uploading.current){setDraft(savedImages.map(i=>({...i})));setSelected(null)}}}>Edit board</button> : <>
+          <button disabled={uploading.current} className="rounded-full border border-[#103B80]/30 text-[#103B80] min-h-11 px-4 py-2 disabled:opacity-50" onClick={()=>{if(!uploading.current){recovery.clear();setDraft(null);setSelected(null)}}}>Cancel</button>
+          <button disabled={uploading.current} className="becoming-button min-h-11 disabled:opacity-50" onClick={()=>{if(draft&&!uploading.current){persistImages(()=>draft);setDraft(null);setSelected(null)}}}>Save &amp; done</button>
+          <button type="button" disabled={!history.current.length||uploading.current} className="min-h-11 px-3 rounded-full border border-[#103B80]/25 text-[#103B80] disabled:opacity-40" onClick={undo}>Undo</button>
+          <button type="button" disabled={!future.current.length||uploading.current} className="min-h-11 px-3 rounded-full border border-[#103B80]/25 text-[#103B80] disabled:opacity-40" onClick={redo}>Redo</button>
           {selected&&<>
             <button className="min-h-11 px-2" onClick={()=>setImages(prev=>prev.map(i=>i.id===selected?{...i,zIndex:Math.max(0,...prev.map(p=>p.zIndex))+1}:i))}>Bring forward</button>
             <button className="min-h-11 px-2" onClick={()=>setImages(prev=>prev.map(i=>i.id===selected?{...i,zIndex:Math.min(0,...prev.map(p=>p.zIndex))-1}:i))}>Send backward</button>
@@ -200,21 +200,21 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
           "relative w-full aspect-[16/9] rounded-lg overflow-hidden transition-all",
           isDragging
             ? "bg-pacific-blue/20 border-2 border-dashed border-dusk-blue"
-            : "bg-gradient-to-br from-grape-soda/15 via-paper to-pacific-blue/15 border border-silver/30",
+            : "bg-[#F7EBD8] border border-[#D6C9B4] shadow-inner",
         )}
       >
         {images.length === 0 && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-2 sm:gap-6 text-dusk-blue/70">
-            <Upload className="w-8 h-8 sm:w-12 sm:h-12" />
+          <div className="absolute inset-0 flex flex-col items-center justify-center gap-1 sm:gap-4 text-[#103B80] px-3">
+            <img src="/becoming-mobile.webp" alt="" className="hidden sm:block w-24 h-20 rounded-t-full object-cover"/>
             <div className="text-center space-y-2">
-              <p className="font-serif text-xl">Create your monthly vision</p>
-              <p className="text-sm">Drag images Choose photos from your device</p>
+              <p className="font-serif text-xl">Well, hello, possibility.</p>
+              <p className="text-sm">Gather a little inspiration for this chapter.</p>
             </div>
             <button
               onClick={() => {if(!editing){if(!recovery.recovery&&!dirty){setDraft(savedImages.map(i=>({...i})));setSelected(null)}} else fileInputRef.current?.click()}}
-              className="px-6 py-3 bg-dusk-blue text-white rounded-md hover:bg-pacific-blue transition-colors font-medium"
+              className="becoming-button text-sm min-h-11"
             >
-              Add Images
+              Add a little inspiration
             </button>
           </div>
         )}
@@ -237,10 +237,10 @@ export function MonthlyCollage({ month, year }: MonthlyCollageProps) {
         <div className="mt-4 flex justify-center">
           <button
             onClick={() => fileInputRef.current?.click()}
-            className="flex items-center gap-2 px-4 py-2 text-sm bg-transparent border border-grape-soda/40 text-dusk-blue rounded-md hover:bg-grape-soda/20 transition-colors"
+            className="becoming-button flex items-center gap-2"
           >
             <Upload className="w-4 h-4" />
-            Add More Images
+            Add photos
           </button>
         </div>
       )}
