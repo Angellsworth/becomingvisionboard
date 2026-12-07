@@ -1,4 +1,4 @@
-// Shared chapter identities. The approved landing artwork is temporary until each original chapter image is installed.
+// Shared chapter identities with user-approved original chapter artwork.
 export const chapters = [
   {
     "name": "January",
@@ -8,8 +8,8 @@ export const chapters = [
     "color": "#A60D45",
     "ink": "#F7EBD8",
     "artDirection": "Bavarian winter garden, warm windows, an open door and blank notebook",
-    "image": "/becoming-hero.webp",
-    "position": "20% center"
+    "image": "/chapter-january.webp",
+    "position": "center"
   },
   {
     "name": "February",
@@ -19,8 +19,8 @@ export const chapters = [
     "color": "#791D35",
     "ink": "#F7EBD8",
     "artDirection": "French courtyard, two chairs, overflowing flowers and handwritten letters",
-    "image": "/becoming-hero.webp",
-    "position": "35% center"
+    "image": "/chapter-february.webp",
+    "position": "center"
   },
   {
     "name": "March",
@@ -30,8 +30,8 @@ export const chapters = [
     "color": "#006D73",
     "ink": "#F7EBD8",
     "artDirection": "Thai botanical conservatory, books and surprising plant forms",
-    "image": "/becoming-hero.webp",
-    "position": "50% center"
+    "image": "/chapter-march.webp",
+    "position": "center"
   },
   {
     "name": "April",
@@ -41,8 +41,8 @@ export const chapters = [
     "color": "#C8D4A4",
     "ink": "#15233C",
     "artDirection": "Balinese garden gateway, lush emerging flowers and carved stone",
-    "image": "/becoming-hero.webp",
-    "position": "65% center"
+    "image": "/chapter-april.webp",
+    "position": "center"
   },
   {
     "name": "May",
@@ -52,8 +52,8 @@ export const chapters = [
     "color": "#F47B68",
     "ink": "#15233C",
     "artDirection": "Spanish artist's terrace, colorful ceramics and playful painting materials",
-    "image": "/becoming-hero.webp",
-    "position": "80% center"
+    "image": "/chapter-may.webp",
+    "position": "center"
   },
   {
     "name": "June",
@@ -63,8 +63,8 @@ export const chapters = [
     "color": "#103B80",
     "ink": "#F7EBD8",
     "artDirection": "Croatian-inspired coastal stairs, turquoise water and winding passages",
-    "image": "/becoming-hero.webp",
-    "position": "20% center"
+    "image": "/chapter-june.webp",
+    "position": "center"
   },
   {
     "name": "July",
@@ -74,8 +74,8 @@ export const chapters = [
     "color": "#FFBF00",
     "ink": "#15233C",
     "artDirection": "Hawaiian-inspired lanai, tropical flowers, open book and sunlight",
-    "image": "/becoming-hero.webp",
-    "position": "35% center"
+    "image": "/chapter-july.webp",
+    "position": "center"
   },
   {
     "name": "August",
@@ -85,8 +85,8 @@ export const chapters = [
     "color": "#A60D45",
     "ink": "#F7EBD8",
     "artDirection": "Italian ceramic workshop, citrus trees, unfinished art and vibrant tiles",
-    "image": "/becoming-hero.webp",
-    "position": "50% center"
+    "image": "/chapter-august.webp",
+    "position": "center"
   },
   {
     "name": "September",
@@ -96,8 +96,8 @@ export const chapters = [
     "color": "#006D73",
     "ink": "#F7EBD8",
     "artDirection": "German-inspired library garden, old books, harvest fruit and pathways",
-    "image": "/becoming-hero.webp",
-    "position": "65% center"
+    "image": "/chapter-september.webp",
+    "position": "center"
   },
   {
     "name": "October",
@@ -107,8 +107,8 @@ export const chapters = [
     "color": "#791D35",
     "ink": "#F7EBD8",
     "artDirection": "Imaginary Spanish architectural maze, autumn leaves and unusual objects",
-    "image": "/becoming-hero.webp",
-    "position": "80% center"
+    "image": "/chapter-october.webp",
+    "position": "center"
   },
   {
     "name": "November",
@@ -118,8 +118,8 @@ export const chapters = [
     "color": "#F47B68",
     "ink": "#15233C",
     "artDirection": "French-inspired kitchen courtyard, a welcoming table and handwritten recipes",
-    "image": "/becoming-hero.webp",
-    "position": "20% center"
+    "image": "/chapter-november.webp",
+    "position": "center"
   },
   {
     "name": "December",
@@ -129,7 +129,7 @@ export const chapters = [
     "color": "#103B80",
     "ink": "#F7EBD8",
     "artDirection": "Imaginary Mediterranean winter courtyard, warm lanterns, photographs and memory books",
-    "image": "/becoming-hero.webp",
-    "position": "35% center"
+    "image": "/chapter-december.webp",
+    "position": "center"
   }
 ] as const
