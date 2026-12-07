@@ -1,6 +1,7 @@
 "use client"
 
 import Link from "next/link"
+import { StudioFooter } from "@/components/studio-footer"
 import { Navigation } from "@/components/navigation"
 import { AnnualCollage } from "@/components/annual-collage"
 import { useCalendar } from "@/components/calendar-provider"
@@ -64,6 +65,7 @@ export default function HomePage() {
    <section id="my-year" className="scroll-mt-20">
     <AnnualCollage />
    </section>
+   <StudioFooter />
   </main>
  </>
 }
