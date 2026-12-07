@@ -1,4 +1,5 @@
 "use client"
+import { BirthStory } from "@/components/birth-story"
 
 import Link from "next/link"
 import { StudioFooter } from "@/components/studio-footer"
@@ -44,6 +45,7 @@ export default function HomePage() {
      <img src="/becoming-hero.webp" alt="" className="w-full h-full max-h-[520px] object-cover object-center"/>
     </picture>
    </section>
+   <section className="max-w-3xl mx-auto px-4 py-5"><BirthStory onboarding /></section>
    <section className="px-5 py-9 md:px-12 md:py-12 bg-[#F7EBD8]">
     <p className="uppercase tracking-[.2em] text-xs mb-2">A life in the making · {year}</p>
     <h2 className="becoming-display text-4xl md:text-5xl mb-6">Where shall we begin?</h2>
